@@ -223,7 +223,7 @@ export default function ProjectPage() {
               completedTasks={completedTasks}
               onTaskClick={handleTaskClick}
               completingTaskId={completingTaskId}
-              isSignedIn={isSignedIn}
+              isSignedIn={!!isSignedIn}
             />
           ) : (
             <Card className="border-monad-purple/30">

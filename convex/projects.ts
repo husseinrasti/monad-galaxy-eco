@@ -1,0 +1,97 @@
+import { query, mutation } from "./_generated/server";
+import { v } from "convex/values";
+
+export const list = query({
+  args: {},
+  returns: v.array(
+    v.object({
+      _id: v.id("projects"),
+      _creationTime: v.number(),
+      name: v.string(),
+      description: v.string(),
+      category: v.array(v.string()),
+      logo: v.string(),
+      website: v.string(),
+      twitter: v.string(),
+      tags: v.string(),
+      color: v.string(),
+      tasks: v.array(
+        v.object({
+          id: v.string(),
+          label: v.string(),
+          url: v.string(),
+        })
+      ),
+    })
+  ),
+  handler: async (ctx) => {
+    const projects = await ctx.db.query("projects").collect();
+    return projects;
+  },
+});
+
+export const getById = query({
+  args: { projectId: v.id("projects") },
+  returns: v.union(
+    v.object({
+      _id: v.id("projects"),
+      _creationTime: v.number(),
+      name: v.string(),
+      description: v.string(),
+      category: v.array(v.string()),
+      logo: v.string(),
+      website: v.string(),
+      twitter: v.string(),
+      tags: v.string(),
+      color: v.string(),
+      tasks: v.array(
+        v.object({
+          id: v.string(),
+          label: v.string(),
+          url: v.string(),
+        })
+      ),
+    }),
+    v.null()
+  ),
+  handler: async (ctx, args) => {
+    const project = await ctx.db.get(args.projectId);
+    return project;
+  },
+});
+
+export const create = mutation({
+  args: {
+    name: v.string(),
+    description: v.string(),
+    category: v.array(v.string()),
+    logo: v.string(),
+    website: v.string(),
+    twitter: v.string(),
+    tags: v.string(),
+    color: v.string(),
+    tasks: v.array(
+      v.object({
+        id: v.string(),
+        label: v.string(),
+        url: v.string(),
+      })
+    ),
+  },
+  returns: v.id("projects"),
+  handler: async (ctx, args) => {
+    const projectId = await ctx.db.insert("projects", {
+      name: args.name,
+      description: args.description,
+      category: args.category,
+      logo: args.logo,
+      website: args.website,
+      twitter: args.twitter,
+      tags: args.tags,
+      color: args.color,
+      tasks: args.tasks,
+    });
+    return projectId;
+  },
+});
+

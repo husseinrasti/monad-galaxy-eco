@@ -1,0 +1,59 @@
+import { clsx, type ClassValue } from "clsx";
+import { twMerge } from "tailwind-merge";
+
+export const cn = (...inputs: ClassValue[]) => {
+  return twMerge(clsx(inputs));
+};
+
+// Generate a random color based on project name (deterministic)
+export const generateProjectColor = (name: string): string => {
+  const colors = [
+    "#836EF9", // Monad Purple
+    "#A0055D", // Pink
+    "#00D4FF", // Cyan
+    "#FF6B9D", // Rose
+    "#FFB800", // Gold
+    "#00FF94", // Green
+    "#9D4EDD", // Violet
+    "#FF6F3C", // Orange
+  ];
+
+  let hash = 0;
+  for (let i = 0; i < name.length; i++) {
+    hash = name.charCodeAt(i) + ((hash << 5) - hash);
+  }
+
+  return colors[Math.abs(hash) % colors.length];
+};
+
+// Get orbital position based on category (determines distance from center)
+export const getOrbitalRadius = (category: string[]): number => {
+  const categoryWeights: Record<string, number> = {
+    DeFi: 3,
+    Wallet: 2,
+    "Dev Tooling": 4,
+    Oracle: 4,
+    RPC: 4,
+    Gaming: 5,
+    NFT: 5,
+    Social: 5,
+    AI: 6,
+    Analytics: 4,
+    "Cross-Chain": 3,
+    Identity: 2,
+    Privacy: 4,
+    Payments: 3,
+    RWA: 3,
+    Indexer: 4,
+  };
+
+  // Get the primary category weight
+  const primaryCategory = category[0] || "Other";
+  const baseRadius = categoryWeights[primaryCategory] || 4;
+
+  // Add some randomness but keep it deterministic
+  const variance = Math.random() * 0.5;
+
+  return baseRadius + variance;
+};
+

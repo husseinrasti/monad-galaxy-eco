@@ -1,0 +1,33 @@
+import { defineSchema, defineTable } from "convex/server";
+import { v } from "convex/values";
+
+export default defineSchema({
+  projects: defineTable({
+    name: v.string(),
+    description: v.string(),
+    category: v.array(v.string()),
+    logo: v.string(),
+    website: v.string(),
+    twitter: v.string(),
+    tags: v.string(),
+    color: v.string(),
+    tasks: v.array(
+      v.object({
+        id: v.string(),
+        label: v.string(),
+        url: v.string(),
+      })
+    ),
+  }).index("by_name", ["name"]),
+
+  userProgress: defineTable({
+    userId: v.string(),
+    projectId: v.id("projects"),
+    completedTasks: v.array(v.string()),
+    xpEarned: v.number(),
+    badgeEarned: v.boolean(),
+  })
+    .index("by_user", ["userId"])
+    .index("by_user_and_project", ["userId", "projectId"]),
+});
+

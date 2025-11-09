@@ -1,0 +1,133 @@
+// This script processes monad_ecosystem.json and seeds the Convex database
+// Run with: npx ts-node scripts/generateSeedData.ts
+
+import * as fs from "fs";
+import * as path from "path";
+
+interface EcosystemProject {
+  name: string;
+  description: string;
+  category: string[];
+  logo: string;
+  twitter: string;
+  website: string;
+  tags: string;
+}
+
+interface Task {
+  id: string;
+  label: string;
+  url: string;
+}
+
+interface SeedProject {
+  name: string;
+  description: string;
+  category: string[];
+  logo: string;
+  twitter: string;
+  website: string;
+  tags: string;
+  color: string;
+  tasks: Task[];
+}
+
+const colors = [
+  "#836EF9", // Monad Purple
+  "#A0055D", // Pink
+  "#00D4FF", // Cyan
+  "#FF6B9D", // Rose
+  "#FFB800", // Gold
+  "#00FF94", // Green
+  "#9D4EDD", // Violet
+  "#FF6F3C", // Orange
+  "#3DDC97", // Teal
+  "#FF5E78", // Red-Pink
+];
+
+const generateColor = (name: string): string => {
+  let hash = 0;
+  for (let i = 0; i < name.length; i++) {
+    hash = name.charCodeAt(i) + ((hash << 5) - hash);
+  }
+  return colors[Math.abs(hash) % colors.length];
+};
+
+const generateTasks = (project: EcosystemProject): Task[] => {
+  const tasks: Task[] = [];
+
+  // Task 1: Follow on Twitter (if available)
+  if (project.twitter) {
+    tasks.push({
+      id: `${project.name.toLowerCase().replace(/\s+/g, "-")}-twitter`,
+      label: `Follow ${project.name} on Twitter`,
+      url: project.twitter,
+    });
+  }
+
+  // Task 2: Visit website (if available)
+  if (project.website) {
+    tasks.push({
+      id: `${project.name.toLowerCase().replace(/\s+/g, "-")}-website`,
+      label: `Visit ${project.name} Website`,
+      url: project.website,
+    });
+  }
+
+  // Task 3: Explore project (always add at least one task)
+  if (tasks.length === 0) {
+    // If no twitter or website, use twitter or a default
+    tasks.push({
+      id: `${project.name.toLowerCase().replace(/\s+/g, "-")}-explore`,
+      label: `Learn about ${project.name}`,
+      url: project.twitter || "https://monad.xyz",
+    });
+  } else {
+    // Add exploration task
+    tasks.push({
+      id: `${project.name.toLowerCase().replace(/\s+/g, "-")}-explore`,
+      label: `Explore ${project.name} Ecosystem`,
+      url: project.website || project.twitter || "https://monad.xyz",
+    });
+  }
+
+  return tasks;
+};
+
+const main = () => {
+  // Read the ecosystem JSON
+  const ecosystemPath = path.join(process.cwd(), "monad_ecosystem.json");
+  const rawData = fs.readFileSync(ecosystemPath, "utf-8");
+  const ecosystemProjects: EcosystemProject[] = JSON.parse(rawData);
+
+  console.log(`📊 Processing ${ecosystemProjects.length} projects...`);
+
+  // Generate seed data
+  const seedProjects: SeedProject[] = ecosystemProjects.map((project) => ({
+    name: project.name,
+    description: project.description,
+    category: project.category,
+    logo: project.logo,
+    twitter: project.twitter,
+    website: project.website,
+    tags: project.tags,
+    color: generateColor(project.name),
+    tasks: generateTasks(project),
+  }));
+
+  // Write seed data to JSON file
+  const outputPath = path.join(process.cwd(), "scripts", "seedData.json");
+  fs.writeFileSync(outputPath, JSON.stringify(seedProjects, null, 2));
+
+  console.log(`✅ Generated seed data for ${seedProjects.length} projects`);
+  console.log(`✅ Output: ${outputPath}`);
+  console.log(
+    `\n📝 Next steps:\n` +
+      `1. Make sure Convex is running: npx convex dev\n` +
+      `2. Run the seed script: npm run seed\n` +
+      `   OR use the Convex dashboard to run seed:seedProjects mutation\n`
+  );
+};
+
+main();
+

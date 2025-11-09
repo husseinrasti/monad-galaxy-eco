@@ -1,0 +1,64 @@
+"use client";
+
+import { Canvas } from "@react-three/fiber";
+import { OrbitControls, Stars } from "@react-three/drei";
+import { Suspense } from "react";
+import { MonadCore } from "./MonadCore";
+import { PlanetNodes } from "./PlanetNodes";
+
+// @ts-ignore - Convex generated types
+import type { Doc } from "@/convex/_generated/dataModel";
+
+interface GalaxySceneProps {
+  projects: Array<Doc<"projects">>;
+  onPlanetClick: (projectId: string) => void;
+}
+
+export const GalaxyScene = ({ projects, onPlanetClick }: GalaxySceneProps) => {
+  return (
+    <div className="w-full h-screen">
+      <Canvas
+        camera={{
+          position: [0, 5, 15],
+          fov: 60,
+        }}
+        gl={{ antialias: true, alpha: true }}
+      >
+        <Suspense fallback={null}>
+          {/* Ambient lighting */}
+          <ambientLight intensity={0.3} />
+          <pointLight position={[0, 0, 0]} intensity={2} color="#836EF9" />
+
+          {/* Stars background */}
+          <Stars
+            radius={100}
+            depth={50}
+            count={5000}
+            factor={4}
+            saturation={0}
+            fade
+            speed={1}
+          />
+
+          {/* Central Monad Core */}
+          <MonadCore />
+
+          {/* Project planets */}
+          <PlanetNodes projects={projects} onPlanetClick={onPlanetClick} />
+
+          {/* Camera controls */}
+          <OrbitControls
+            enableZoom={true}
+            enablePan={true}
+            enableRotate={true}
+            minDistance={5}
+            maxDistance={50}
+            minPolarAngle={Math.PI / 4}
+            maxPolarAngle={Math.PI / 1.5}
+          />
+        </Suspense>
+      </Canvas>
+    </div>
+  );
+};
+

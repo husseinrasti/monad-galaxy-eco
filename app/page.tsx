@@ -3,9 +3,15 @@
 import { useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { useRouter } from "next/navigation";
-import { GalaxyScene } from "@/components/galaxy/GalaxyScene";
+import dynamic from "next/dynamic";
 import { Navbar } from "@/components/navigation/Navbar";
 import { motion } from "framer-motion";
+
+// Dynamically import GalaxyScene with SSR disabled (React Three Fiber doesn't support SSR)
+const GalaxyScene = dynamic(
+  () => import("@/components/galaxy/GalaxyScene").then((mod) => mod.GalaxyScene),
+  { ssr: false }
+);
 
 export default function Home() {
   const router = useRouter();

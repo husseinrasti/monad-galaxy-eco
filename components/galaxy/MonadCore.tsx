@@ -4,11 +4,10 @@
 import { useEffect, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
-import { useTexture } from "@react-three/drei";
+import { useTexture, Billboard } from "@react-three/drei";
 
 export const MonadCore = () => {
-  const meshRef = useRef<THREE.Mesh>(null);
-  const glowRef = useRef<THREE.Mesh>(null);
+  const diskRef = useRef<THREE.Mesh>(null);
   const monadTexture = useTexture("/images/monad-logo.png");
 
   useEffect(() => {
@@ -22,56 +21,59 @@ export const MonadCore = () => {
   }, [monadTexture]);
 
   useFrame((state) => {
-    if (meshRef.current && glowRef.current) {
-      // Very slight idle Y rotation
-      meshRef.current.rotation.y += 0.0005;
-
-      // Very subtle pulse scaling
-      const pulseScale = 1 + Math.sin(state.clock.elapsedTime * 0.3) * 0.02;
-      meshRef.current.scale.set(pulseScale, pulseScale, pulseScale);
-
-      // Pulsating glow
-      const glowScale = 1 + Math.sin(state.clock.elapsedTime * 0.4) * 0.08;
-      glowRef.current.scale.set(glowScale, glowScale, glowScale);
-      glowRef.current.rotation.y -= 0.0003;
+    if (diskRef.current) {
+      diskRef.current.rotation.z += 0.0003;
     }
   });
+
+  const diskRadius = 3.2;
 
   return (
     // @ts-expect-error - React Three Fiber types
     <group position={[0, 0, 0]}>
-      {/* Core sphere */}
+      {/* Void core (black hole center) */}
       {/* @ts-expect-error - React Three Fiber types */}
-      <mesh ref={meshRef} scale={1.6}>
+      <mesh scale={0.6}>
         {/* @ts-expect-error - React Three Fiber types */}
-        <sphereGeometry args={[1.2, 128, 128]} />
+        <sphereGeometry args={[1.0, 128, 128]} />
         {/* @ts-expect-error - React Three Fiber types */}
         <meshStandardMaterial
-          map={monadTexture}
-          emissive="#836EF9"
-          emissiveIntensity={0.9}
-          metalness={0.4}
-          roughness={0.25}
+          color="black"
+          roughness={1}
+          metalness={0}
+          transparent
+          opacity={0.95}
         />
       </mesh>
 
-      {/* Outer glow */}
-      {/* @ts-expect-error - React Three Fiber types */}
-      <mesh ref={glowRef}>
+      {/* Monad logo billboard */}
+      <Billboard follow={true} position={[0, 0, 0]}>
         {/* @ts-expect-error - React Three Fiber types */}
-        <sphereGeometry args={[2.5, 64, 64]} />
+        <mesh scale={0.9}>
+          {/* @ts-expect-error - React Three Fiber types */}
+          <planeGeometry args={[1.5, 1.5]} />
+          {/* @ts-expect-error - React Three Fiber types */}
+          <meshBasicMaterial map={monadTexture} transparent />
+        </mesh>
+      </Billboard>
+
+      {/* Accretion disk */}
+      {/* @ts-expect-error - React Three Fiber types */}
+      <mesh ref={diskRef} rotation={[Math.PI / 2, 0, 0]}>
+        {/* @ts-expect-error - React Three Fiber types */}
+        <ringGeometry args={[diskRadius - 0.6, diskRadius, 256]} />
         {/* @ts-expect-error - React Three Fiber types */}
         <meshBasicMaterial
-          color="#836EF9"
+          color="#8f6bf9"
           transparent
-          opacity={0.15}
-          side={THREE.BackSide}
+          opacity={0.38}
+          side={THREE.DoubleSide}
         />
       </mesh>
 
       {/* Point light at center */}
       {/* @ts-expect-error - React Three Fiber types */}
-      <pointLight color="#836EF9" intensity={5} distance={35} decay={2} />
+      <pointLight color="#836EF9" intensity={3} distance={30} decay={2} />
     </group>
   );
 };

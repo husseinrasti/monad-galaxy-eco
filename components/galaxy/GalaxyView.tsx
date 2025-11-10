@@ -31,7 +31,7 @@ export const GalaxyView = ({ projects, onPlanetClick }: GalaxyViewProps) => {
           transition={{ duration: 0.8 }}
           className="text-center"
         >
-          <h1 className="text-6xl font-heading font-bold text-monad-purple mb-4 glow-purple">
+          <h1 className="text-6xl font-heading font-bold text-monad-purple mb-4">
             Monad Galaxy
           </h1>
           <p className="text-xl text-monad-light/80">

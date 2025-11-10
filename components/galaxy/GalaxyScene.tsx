@@ -4,6 +4,7 @@
 import { Canvas } from "@react-three/fiber";
 import { OrbitControls, Stars } from "@react-three/drei";
 import { EffectComposer, Bloom } from "@react-three/postprocessing";
+import { KernelSize } from "postprocessing";
 import { Suspense } from "react";
 import { MonadCore } from "./MonadCore";
 import { PlanetNodes } from "./PlanetNodes";
@@ -62,10 +63,10 @@ export default function GalaxyScene({ projects, onPlanetClick }: GalaxySceneProp
           {/* Post-processing effects */}
           <EffectComposer>
             <Bloom
-              intensity={0.6}
-              luminanceThreshold={0.4}
+              intensity={0.35}
+              luminanceThreshold={0.2}
               luminanceSmoothing={0.9}
-              height={300}
+              kernelSize={KernelSize.SMALL}
             />
           </EffectComposer>
         </Suspense>

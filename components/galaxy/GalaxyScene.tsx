@@ -13,7 +13,7 @@ interface GalaxySceneProps {
   onPlanetClick: (projectId: string) => void;
 }
 
-export const GalaxyScene = ({ projects, onPlanetClick }: GalaxySceneProps) => {
+export default function GalaxyScene({ projects, onPlanetClick }: GalaxySceneProps) {
   return (
     <div className="w-full h-screen">
       <Canvas
@@ -61,5 +61,5 @@ export const GalaxyScene = ({ projects, onPlanetClick }: GalaxySceneProps) => {
       </Canvas>
     </div>
   );
-};
+}
 

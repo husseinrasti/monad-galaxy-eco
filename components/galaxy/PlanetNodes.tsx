@@ -18,8 +18,12 @@ export const PlanetNodes = ({ projects, onPlanetClick }: PlanetNodesProps) => {
       const radius = getOrbitalRadius(project.category);
       const angle = (index / projects.length) * Math.PI * 2;
 
-      // Add some vertical variance
-      const yVariance = (Math.random() - 0.5) * 2;
+      // Add deterministic vertical variance from project._id
+      let hash = 0;
+      for (let i = 0; i < project._id.length; i++) {
+        hash = project._id.charCodeAt(i) + ((hash << 5) - hash);
+      }
+      const yVariance = ((hash % 200) / 100 - 1); // Range: -1 to 1
 
       const position: [number, number, number] = [
         Math.cos(angle) * radius,

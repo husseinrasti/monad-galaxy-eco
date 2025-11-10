@@ -51,8 +51,13 @@ export const getOrbitalRadius = (category: string[]): number => {
   const primaryCategory = category[0] || "Other";
   const baseRadius = categoryWeights[primaryCategory] || 4;
 
-  // Add some randomness but keep it deterministic
-  const variance = Math.random() * 0.5;
+  // Add deterministic variance based on category hash
+  const categoryStr = category.join(',');
+  let hash = 0;
+  for (let i = 0; i < categoryStr.length; i++) {
+    hash = categoryStr.charCodeAt(i) + ((hash << 5) - hash);
+  }
+  const variance = (Math.abs(hash) % 50) / 100; // 0 to 0.49
 
   return baseRadius + variance;
 };

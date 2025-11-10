@@ -24,12 +24,11 @@ export const Planet = ({
   onClick,
 }: PlanetProps) => {
   const groupRef = useRef<THREE.Group>(null);
-  const meshRef = useRef<THREE.Mesh>(null);
   const [hovered, setHovered] = useState(false);
 
   useFrame(() => {
-    if (meshRef.current) {
-      meshRef.current.rotation.y += 0.01;
+    if (groupRef.current) {
+      groupRef.current.rotation.y += 0.01;
     }
   });
 
@@ -69,43 +68,22 @@ export const Planet = ({
     <group ref={groupRef} position={position} scale={scale}>
       {/* @ts-expect-error - React Three Fiber types */}
       <mesh
-        ref={meshRef}
         onClick={onClick}
         onPointerOver={handlePointerOver}
         onPointerOut={handlePointerOut}
       >
         {/* @ts-expect-error - React Three Fiber types */}
-        <sphereGeometry args={[0.3, 64, 64]} />
+        <sphereGeometry args={[0.3, 48, 48]} />
         {/* @ts-expect-error - React Three Fiber types */}
         <meshStandardMaterial
           map={planetTexture}
-          color="#ffffff"
+          color={color}
+          transparent
+          opacity={0.35}
           roughness={0.45}
           metalness={0.15}
           emissive={color}
           emissiveIntensity={hovered ? 0.6 : 0.2}
-        />
-      </mesh>
-
-      {/* Color tint overlay */}
-      {/* @ts-expect-error - React Three Fiber types */}
-      <mesh
-        onClick={onClick}
-        onPointerOver={handlePointerOver}
-        onPointerOut={handlePointerOut}
-        scale={1.005}
-        renderOrder={1}
-      >
-        {/* @ts-expect-error - React Three Fiber types */}
-        <sphereGeometry args={[0.3, 64, 64]} />
-        {/* @ts-expect-error - React Three Fiber types */}
-        <meshStandardMaterial
-          color={color}
-          transparent
-          opacity={0.35}
-          roughness={0.6}
-          metalness={0}
-          depthWrite={false}
         />
       </mesh>
 
@@ -128,7 +106,7 @@ export const Planet = ({
         // @ts-expect-error - React Three Fiber types
         <mesh scale={1.5}>
           {/* @ts-expect-error - React Three Fiber types */}
-          <sphereGeometry args={[0.3, 64, 64]} />
+          <sphereGeometry args={[0.3, 48, 48]} />
           {/* @ts-expect-error - React Three Fiber types */}
           <meshBasicMaterial
             color={color}

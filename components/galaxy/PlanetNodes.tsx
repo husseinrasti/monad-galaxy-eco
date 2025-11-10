@@ -1,9 +1,9 @@
 // @ts-nocheck
 "use client";
 
-import { useMemo } from "react";
+import { useMemo, useRef } from "react";
+import { useFrame } from "@react-three/fiber";
 import { Planet } from "./Planet";
-import { OrbitRing } from "./OrbitRing";
 import { Doc } from "@/convex/_generated/dataModel";
 import { generateProjectColor } from "@/lib/utils";
 
@@ -12,84 +12,93 @@ interface PlanetNodesProps {
   onPlanetClick: (projectId: string) => void;
 }
 
+const RING_CONFIGS = [
+  { count: 5, radius: 2.5, speed: 0.00025 },
+  { count: 8, radius: 3.2, speed: 0.0002 },
+  { count: 12, radius: 4.0, speed: 0.00018 },
+  { count: 15, radius: 5.0, speed: 0.00015 },
+  { count: 18, radius: 6.2, speed: 0.00013 },
+  { count: 16, radius: 7.5, speed: 0.00011 },
+  { count: 14, radius: 9.0, speed: 0.0001 },
+  { count: Infinity, radius: 11.0, speed: 0.00008 },
+];
+
+const OrbitRing = ({ children, rotationSpeed }: { children: React.ReactNode; rotationSpeed: number }) => {
+  const ringRef = useRef<THREE.Group>(null);
+
+  useFrame(() => {
+    if (ringRef.current) {
+      ringRef.current.rotation.y += rotationSpeed;
+    }
+  });
+
+  return <group ref={ringRef}>{children}</group>;
+};
+
 export const PlanetNodes = ({ projects, onPlanetClick }: PlanetNodesProps) => {
-  const orbitRings = useMemo(() => {
-    // Group projects by primary category
-    const categoryMap = new Map<string, Array<Doc<"projects">>>();
-    
-    projects.forEach((project) => {
-      const primaryCategory = project.category[0] || "Other";
-      if (!categoryMap.has(primaryCategory)) {
-        categoryMap.set(primaryCategory, []);
-      }
-      categoryMap.get(primaryCategory)!.push(project);
-    });
+  const rings = useMemo(() => {
+    const result: Array<{
+      config: typeof RING_CONFIGS[0];
+      planets: Array<{
+        project: Doc<"projects">;
+        angle: number;
+        color: string;
+        logo: string | undefined;
+      }>;
+    }> = [];
 
-    // Convert to array and sort by category name for determinism
-    const sortedCategories = Array.from(categoryMap.entries()).sort((a, b) => 
-      a[0].localeCompare(b[0])
-    );
+    let projectIndex = 0;
 
-    // Assign orbit radii: 4, 6, 8, 10, 12, etc.
-    return sortedCategories.map(([category, projectsInRing], ringIndex) => {
-      const radius = 4 + ringIndex * 2;
-      
-      // Deterministic angular offset per ring based on category hash
-      let categoryHash = 0;
-      for (let i = 0; i < category.length; i++) {
-        categoryHash = category.charCodeAt(i) + ((categoryHash << 5) - categoryHash);
-      }
-      const ringAngleOffset = ((categoryHash % 100) / 100) * Math.PI * 2;
-      
-      // Deterministic rotation speed based on ring index
-      const baseSpeed = 0.001;
-      const speedVariation = ((ringIndex % 3) - 1) * 0.0003;
-      const rotationSpeed = baseSpeed + speedVariation;
+    for (const config of RING_CONFIGS) {
+      const planetsInRing: typeof result[0]["planets"] = [];
+      const ringSize = config.count === Infinity ? projects.length - projectIndex : config.count;
 
-      // Position planets evenly around the ring
-      const planetsData = projectsInRing.map((project, idx) => {
-        const angle = (idx / projectsInRing.length) * Math.PI * 2 + ringAngleOffset;
-        
-        const position: [number, number, number] = [
-          Math.cos(angle) * radius,
-          0,
-          Math.sin(angle) * radius,
-        ];
-
+      for (let i = 0; i < ringSize && projectIndex < projects.length; i++, projectIndex++) {
+        const project = projects[projectIndex];
+        const angle = (i / ringSize) * Math.PI * 2;
         const color = project.color || generateProjectColor(project.name);
 
-        return {
+        planetsInRing.push({
           project,
-          position,
+          angle,
           color,
           logo: project.logo,
-        };
-      });
+        });
+      }
 
-      return {
-        radius,
-        rotationSpeed,
-        category,
-        planetsData,
-      };
-    });
+      if (planetsInRing.length > 0) {
+        result.push({ config, planets: planetsInRing });
+      }
+
+      if (projectIndex >= projects.length) break;
+    }
+
+    return result;
   }, [projects]);
 
   return (
     <group>
-      {orbitRings.map(({ radius, rotationSpeed, category, planetsData }) => (
-        <OrbitRing key={category} radius={radius} rotationSpeed={rotationSpeed}>
-          {planetsData.map(({ project, position, color, logo }) => (
-            <Planet
-              key={project._id}
-              position={position}
-              color={color}
-              logo={logo}
-              name={project.name}
-              category={project.category}
-              onClick={() => onPlanetClick(project._id)}
-            />
-          ))}
+      {rings.map((ring, ringIndex) => (
+        <OrbitRing key={ringIndex} rotationSpeed={ring.config.speed}>
+          {ring.planets.map(({ project, angle, color, logo }) => {
+            const position: [number, number, number] = [
+              Math.cos(angle) * ring.config.radius,
+              0,
+              Math.sin(angle) * ring.config.radius,
+            ];
+
+            return (
+              <Planet
+                key={project._id}
+                position={position}
+                color={color}
+                logo={logo}
+                name={project.name}
+                category={project.category}
+                onClick={() => onPlanetClick(project._id)}
+              />
+            );
+          })}
         </OrbitRing>
       ))}
     </group>

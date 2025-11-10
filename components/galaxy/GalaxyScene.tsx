@@ -63,9 +63,9 @@ export default function GalaxyScene({ projects, onPlanetClick }: GalaxySceneProp
           {/* Post-processing effects */}
           <EffectComposer>
             <Bloom
-              intensity={0.35}
-              luminanceThreshold={0.2}
-              luminanceSmoothing={0.9}
+              intensity={0.28}
+              luminanceThreshold={0.35}
+              luminanceSmoothing={0.42}
               kernelSize={KernelSize.SMALL}
             />
           </EffectComposer>

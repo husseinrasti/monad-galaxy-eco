@@ -56,14 +56,14 @@ export const PlanetNodes = ({ projects, onPlanetClick }: PlanetNodesProps) => {
       for (let i = 0; i < ringSize && projectIndex < projects.length; i++, projectIndex++) {
         const project = projects[projectIndex];
         const angle = (i / ringSize) * Math.PI * 2;
-        const color = project.color || generateProjectColor(project.name);
+      const color = project.color || generateProjectColor(project.name);
 
         planetsInRing.push({
-          project,
+        project,
           angle,
-          color,
+        color,
           logo: project.logo,
-        });
+    });
       }
 
       if (planetsInRing.length > 0) {
@@ -88,15 +88,15 @@ export const PlanetNodes = ({ projects, onPlanetClick }: PlanetNodesProps) => {
             ];
 
             return (
-              <Planet
-                key={project._id}
-                position={position}
-                color={color}
+        <Planet
+          key={project._id}
+          position={position}
+          color={color}
                 logo={logo}
-                name={project.name}
-                category={project.category}
-                onClick={() => onPlanetClick(project._id)}
-              />
+          name={project.name}
+          category={project.category}
+          onClick={() => onPlanetClick(project._id)}
+        />
             );
           })}
         </OrbitRing>

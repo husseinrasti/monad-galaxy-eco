@@ -20,7 +20,7 @@ export const MonadCore = () => {
     monadTexture.needsUpdate = true;
   }, [monadTexture]);
 
-  const vortexMaterial = useMemo(() => {
+  const diskShaderMaterial = useMemo(() => {
     return new THREE.ShaderMaterial({
       uniforms: {
         time: { value: 0 },
@@ -38,20 +38,23 @@ export const MonadCore = () => {
         
         void main() {
           vec2 uv = vUv - 0.5;
+          float radius = length(uv);
           float angle = atan(uv.y, uv.x);
-          float dist = length(uv);
           
-          uv += 0.015 * vec2(cos(time + angle), sin(time + angle));
-          dist = length(uv);
+          angle += time * 0.12;
+          vec2 rotatedUV = vec2(cos(angle), sin(angle)) * radius;
           
+          float dist = length(rotatedUV);
           float alpha = smoothstep(0.5, 0.0, dist);
-          vec3 innerColor = vec3(0.56, 0.42, 0.98);
-          vec3 outerColor = vec3(0.29, 0.18, 0.58);
-          vec3 color = mix(outerColor, innerColor, 1.0 - dist * 2.0);
           
-          alpha *= smoothstep(0.5, 0.1, dist);
+          vec3 purpleCore = vec3(0.56, 0.42, 0.98);
+          vec3 purpleEdge = vec3(0.29, 0.18, 0.58);
+          vec3 color = mix(purpleEdge, purpleCore, 1.0 - dist * 2.0);
           
-          gl_FragColor = vec4(color, alpha * 0.65);
+          alpha *= smoothstep(0.5, 0.0, dist);
+          alpha *= 0.45;
+          
+          gl_FragColor = vec4(color, alpha);
         }
       `,
       transparent: true,
@@ -63,52 +66,54 @@ export const MonadCore = () => {
 
   useFrame((state) => {
     if (diskRef.current) {
-      diskRef.current.rotation.y += 0.012;
-      if (vortexMaterial.uniforms) {
-        vortexMaterial.uniforms.time.value = state.clock.elapsedTime;
+      diskRef.current.rotation.y += 0.004;
+      if (diskShaderMaterial.uniforms) {
+        diskShaderMaterial.uniforms.time.value = state.clock.elapsedTime;
       }
     }
   });
 
-  const planetSize = 0.3;
-  const coreSize = planetSize * 4;
-  const logoSize = coreSize * 0.8;
+  const planetRadius = 0.3;
+  const coreRadius = planetRadius * 4;
+  const logoSize = coreRadius * 0.75;
+  const outerOrbitRadius = 18.5;
+  const diskSize = outerOrbitRadius * 1.6;
 
   return (
     // @ts-expect-error - React Three Fiber types
     <group position={[0, 0, 0]}>
-      {/* Void core (black hole center) */}
+      {/* Black hole core */}
       {/* @ts-expect-error - React Three Fiber types */}
       <mesh>
         {/* @ts-expect-error - React Three Fiber types */}
-        <sphereGeometry args={[coreSize, 128, 128]} />
+        <sphereGeometry args={[coreRadius, 128, 128]} />
         {/* @ts-expect-error - React Three Fiber types */}
         <meshStandardMaterial
           color="black"
           roughness={1}
           metalness={0}
           transparent
-          opacity={0.92}
+          opacity={0.95}
         />
       </mesh>
 
-      {/* Monad logo billboard */}
+      {/* Monad logo billboard (white) */}
       <Billboard follow={true} position={[0, 0, 0]}>
         {/* @ts-expect-error - React Three Fiber types */}
         <mesh>
           {/* @ts-expect-error - React Three Fiber types */}
           <planeGeometry args={[logoSize * 2, logoSize * 2]} />
           {/* @ts-expect-error - React Three Fiber types */}
-          <meshBasicMaterial map={monadTexture} transparent />
+          <meshBasicMaterial map={monadTexture} color="white" transparent />
         </mesh>
       </Billboard>
 
-      {/* Accretion disk with vortex flow */}
+      {/* Volumetric accretion disk nebula */}
       {/* @ts-expect-error - React Three Fiber types */}
       <mesh ref={diskRef} rotation={[Math.PI / 2, 0, 0]}>
         {/* @ts-expect-error - React Three Fiber types */}
-        <planeGeometry args={[40, 40, 128, 128]} />
-        <primitive object={vortexMaterial} attach="material" />
+        <planeGeometry args={[diskSize, diskSize, 128, 128]} />
+        <primitive object={diskShaderMaterial} attach="material" />
       </mesh>
 
       {/* Point light at center */}

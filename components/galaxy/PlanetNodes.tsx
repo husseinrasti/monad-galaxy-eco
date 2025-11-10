@@ -37,17 +37,19 @@ export const PlanetNodes = ({ projects, onPlanetClick }: PlanetNodesProps) => {
         project,
         position,
         color,
+        logo: project.logo,
       };
     });
   }, [projects]);
 
   return (
     <group>
-      {planetData.map(({ project, position, color }) => (
+      {planetData.map(({ project, position, color, logo }) => (
         <Planet
           key={project._id}
           position={position}
           color={color}
+          logo={logo}
           name={project.name}
           category={project.category}
           onClick={() => onPlanetClick(project._id)}

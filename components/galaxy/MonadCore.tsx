@@ -1,13 +1,25 @@
 // @ts-nocheck
 "use client";
 
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
+import { useTexture } from "@react-three/drei";
 
 export const MonadCore = () => {
   const meshRef = useRef<THREE.Mesh>(null);
   const glowRef = useRef<THREE.Mesh>(null);
+  const monadTexture = useTexture("/images/monad-logo.png");
+
+  useEffect(() => {
+    if (!monadTexture) {
+      return;
+    }
+
+    monadTexture.colorSpace = THREE.SRGBColorSpace;
+    monadTexture.anisotropy = 8;
+    monadTexture.needsUpdate = true;
+  }, [monadTexture]);
 
   useFrame((state) => {
     if (meshRef.current && glowRef.current) {
@@ -28,14 +40,15 @@ export const MonadCore = () => {
       {/* @ts-expect-error - React Three Fiber types */}
       <mesh ref={meshRef}>
         {/* @ts-expect-error - React Three Fiber types */}
-        <sphereGeometry args={[0.8, 32, 32]} />
+        <sphereGeometry args={[0.8, 64, 64]} />
         {/* @ts-expect-error - React Three Fiber types */}
         <meshStandardMaterial
-          color="#836EF9"
+          map={monadTexture}
+          color="#ffffff"
           emissive="#836EF9"
-          emissiveIntensity={1.5}
-          roughness={0.3}
-          metalness={0.8}
+          emissiveIntensity={1.2}
+          roughness={0.35}
+          metalness={0.25}
         />
       </mesh>
 

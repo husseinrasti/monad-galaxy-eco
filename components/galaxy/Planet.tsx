@@ -1,14 +1,15 @@
 // @ts-nocheck
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
-import { Html } from "@react-three/drei";
+import { Html, useTexture } from "@react-three/drei";
 
 interface PlanetProps {
   position: [number, number, number];
   color: string;
+  logo?: string | null;
   name: string;
   category: string[];
   onClick: () => void;
@@ -17,18 +18,38 @@ interface PlanetProps {
 export const Planet = ({
   position,
   color,
+  logo,
   name,
   category,
   onClick,
 }: PlanetProps) => {
-  const meshRef = useRef<THREE.Mesh>(null);
+  const groupRef = useRef<THREE.Group>(null);
   const [hovered, setHovered] = useState(false);
 
   useFrame(() => {
-    if (meshRef.current) {
-      meshRef.current.rotation.y += 0.01;
+    if (groupRef.current) {
+      groupRef.current.rotation.y += 0.01;
     }
   });
+
+  const textureUrl = useMemo(() => {
+    if (logo && logo.length > 0) {
+      return logo;
+    }
+    return "/images/monad-logo.png";
+  }, [logo]);
+
+  const planetTexture = useTexture(textureUrl);
+
+  useEffect(() => {
+    if (!planetTexture) {
+      return;
+    }
+
+    planetTexture.colorSpace = THREE.SRGBColorSpace;
+    planetTexture.anisotropy = 8;
+    planetTexture.needsUpdate = true;
+  }, [planetTexture]);
 
   const handlePointerOver = () => {
     setHovered(true);
@@ -44,24 +65,45 @@ export const Planet = ({
 
   return (
     // @ts-expect-error - React Three Fiber types
-    <group position={position}>
+    <group ref={groupRef} position={position} scale={scale}>
       {/* @ts-expect-error - React Three Fiber types */}
       <mesh
-        ref={meshRef}
         onClick={onClick}
         onPointerOver={handlePointerOver}
         onPointerOut={handlePointerOut}
-        scale={scale}
       >
         {/* @ts-expect-error - React Three Fiber types */}
-        <sphereGeometry args={[0.3, 32, 32]} />
+        <sphereGeometry args={[0.3, 64, 64]} />
+        {/* @ts-expect-error - React Three Fiber types */}
+        <meshStandardMaterial
+          map={planetTexture}
+          color="#ffffff"
+          roughness={0.45}
+          metalness={0.15}
+          emissive={color}
+          emissiveIntensity={hovered ? 0.6 : 0.2}
+        />
+      </mesh>
+
+      {/* Color tint overlay */}
+      {/* @ts-expect-error - React Three Fiber types */}
+      <mesh
+        onClick={onClick}
+        onPointerOver={handlePointerOver}
+        onPointerOut={handlePointerOut}
+        scale={1.005}
+        renderOrder={1}
+      >
+        {/* @ts-expect-error - React Three Fiber types */}
+        <sphereGeometry args={[0.3, 64, 64]} />
         {/* @ts-expect-error - React Three Fiber types */}
         <meshStandardMaterial
           color={color}
-          emissive={color}
-          emissiveIntensity={hovered ? 0.8 : 0.3}
-          roughness={0.5}
-          metalness={0.5}
+          transparent
+          opacity={0.35}
+          roughness={0.6}
+          metalness={0}
+          depthWrite={false}
         />
       </mesh>
 
@@ -84,7 +126,7 @@ export const Planet = ({
         // @ts-expect-error - React Three Fiber types
         <mesh scale={1.5}>
           {/* @ts-expect-error - React Three Fiber types */}
-          <sphereGeometry args={[0.3, 32, 32]} />
+          <sphereGeometry args={[0.3, 64, 64]} />
           {/* @ts-expect-error - React Three Fiber types */}
           <meshBasicMaterial
             color={color}

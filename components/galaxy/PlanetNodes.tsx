@@ -13,14 +13,14 @@ interface PlanetNodesProps {
 }
 
 const RING_CONFIGS = [
-  { count: 5, radius: 2.5, speed: 0.00025 },
-  { count: 8, radius: 3.2, speed: 0.0002 },
-  { count: 12, radius: 4.0, speed: 0.00018 },
-  { count: 15, radius: 5.0, speed: 0.00015 },
-  { count: 18, radius: 6.2, speed: 0.00013 },
-  { count: 16, radius: 7.5, speed: 0.00011 },
-  { count: 14, radius: 9.0, speed: 0.0001 },
-  { count: Infinity, radius: 11.0, speed: 0.00008 },
+  { count: 5, radius: 4.5, speed: 0.00025 },
+  { count: 8, radius: 6.0, speed: 0.0002 },
+  { count: 12, radius: 7.5, speed: 0.00018 },
+  { count: 15, radius: 9.5, speed: 0.00015 },
+  { count: 18, radius: 11.5, speed: 0.00013 },
+  { count: 16, radius: 13.5, speed: 0.00011 },
+  { count: 14, radius: 16.0, speed: 0.0001 },
+  { count: Infinity, radius: 18.5, speed: 0.00008 },
 ];
 
 const OrbitRing = ({ children, rotationSpeed }: { children: React.ReactNode; rotationSpeed: number }) => {

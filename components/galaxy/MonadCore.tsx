@@ -42,15 +42,15 @@ export const MonadCore = () => {
     <group position={[0, 0, 0]}>
       {/* Core sphere */}
       {/* @ts-expect-error - React Three Fiber types */}
-      <mesh ref={meshRef}>
+      <mesh ref={meshRef} scale={1.6}>
         {/* @ts-expect-error - React Three Fiber types */}
-        <sphereGeometry args={[1.9, 128, 128]} />
+        <sphereGeometry args={[1.2, 128, 128]} />
         {/* @ts-expect-error - React Three Fiber types */}
         <meshStandardMaterial
           map={monadTexture}
           emissive="#836EF9"
-          emissiveIntensity={1.35}
-          metalness={0.45}
+          emissiveIntensity={0.9}
+          metalness={0.4}
           roughness={0.25}
         />
       </mesh>
@@ -59,7 +59,7 @@ export const MonadCore = () => {
       {/* @ts-expect-error - React Three Fiber types */}
       <mesh ref={glowRef}>
         {/* @ts-expect-error - React Three Fiber types */}
-        <sphereGeometry args={[2.4, 64, 64]} />
+        <sphereGeometry args={[2.5, 64, 64]} />
         {/* @ts-expect-error - React Three Fiber types */}
         <meshBasicMaterial
           color="#836EF9"
@@ -71,7 +71,7 @@ export const MonadCore = () => {
 
       {/* Point light at center */}
       {/* @ts-expect-error - React Three Fiber types */}
-      <pointLight color="#836EF9" intensity={5} distance={30} decay={2} />
+      <pointLight color="#836EF9" intensity={5} distance={35} decay={2} />
     </group>
   );
 };

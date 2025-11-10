@@ -24,11 +24,12 @@ export const Planet = ({
   onClick,
 }: PlanetProps) => {
   const groupRef = useRef<THREE.Group>(null);
+  const meshRef = useRef<THREE.Mesh>(null);
   const [hovered, setHovered] = useState(false);
 
   useFrame(() => {
-    if (groupRef.current) {
-      groupRef.current.rotation.y += 0.01;
+    if (meshRef.current) {
+      meshRef.current.rotation.y += 0.01;
     }
   });
 
@@ -68,6 +69,7 @@ export const Planet = ({
     <group ref={groupRef} position={position} scale={scale}>
       {/* @ts-expect-error - React Three Fiber types */}
       <mesh
+        ref={meshRef}
         onClick={onClick}
         onPointerOver={handlePointerOver}
         onPointerOut={handlePointerOut}

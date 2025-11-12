@@ -11,7 +11,7 @@ export const HomeClient = () => {
   const projects = useQuery(api.projects.list);
 
   const handlePlanetClick = (projectId: string) => {
-    router.push(`/project/${projectId}`);
+    window.open(`/project/${projectId}`, "_blank");
   };
 
   if (!projects) {

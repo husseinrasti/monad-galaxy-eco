@@ -73,13 +73,13 @@ export const Planet = ({
         onPointerOut={handlePointerOut}
       >
         {/* @ts-expect-error - React Three Fiber types */}
-        <sphereGeometry args={[0.3, 48, 48]} />
+        <sphereGeometry args={[0.4, 48, 48]} />
         {/* @ts-expect-error - React Three Fiber types */}
         <meshStandardMaterial
           map={planetTexture}
           color={color}
           transparent
-          opacity={0.35}
+          opacity={0.95}
           roughness={0.45}
           metalness={0.15}
           emissive={color}

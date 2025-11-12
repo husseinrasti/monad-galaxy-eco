@@ -7,6 +7,7 @@ import { EffectComposer, Bloom } from "@react-three/postprocessing";
 import { KernelSize } from "postprocessing";
 import { Suspense } from "react";
 import { MonadCore } from "./MonadCore";
+import { SpiralGalaxy } from "./SpiralGalaxy";
 import { PlanetNodes } from "./PlanetNodes";
 import type { Doc } from "@/convex/_generated/dataModel";
 
@@ -43,6 +44,9 @@ export default function GalaxyScene({ projects, onPlanetClick }: GalaxySceneProp
             speed={1}
           />
 
+          {/* Spiral Galaxy Nebula */}
+          <SpiralGalaxy />
+
           {/* Central Monad Core */}
           <MonadCore />
 
@@ -63,9 +67,9 @@ export default function GalaxyScene({ projects, onPlanetClick }: GalaxySceneProp
           {/* Post-processing effects */}
           <EffectComposer>
             <Bloom
-              intensity={0.22}
-              luminanceThreshold={0.38}
-              luminanceSmoothing={0.45}
+              intensity={0.25}
+              luminanceThreshold={0.3}
+              luminanceSmoothing={0.4}
               kernelSize={KernelSize.SMALL}
             />
           </EffectComposer>

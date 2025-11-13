@@ -18,6 +18,8 @@ interface Task {
   id: string;
   label: string;
   url: string;
+  boxType: "blue" | "purple" | "gold";
+  xpValue: number;
 }
 
 interface SeedProject {
@@ -53,41 +55,67 @@ const generateColor = (name: string): string => {
   return colors[Math.abs(hash) % colors.length];
 };
 
+const boxTypes: Array<"blue" | "purple" | "gold"> = ["blue", "purple", "gold"];
+const xpValueMap = {
+  blue: 10,
+  purple: 25,
+  gold: 50,
+};
+
+const getRandomBoxType = (): "blue" | "purple" | "gold" => {
+  const rand = Math.random();
+  if (rand < 0.5) return "blue"; // 50% chance
+  if (rand < 0.85) return "purple"; // 35% chance
+  return "gold"; // 15% chance
+};
+
 const generateTasks = (project: EcosystemProject): Task[] => {
   const tasks: Task[] = [];
 
   // Task 1: Follow on Twitter (if available)
   if (project.twitter) {
+    const boxType = getRandomBoxType();
     tasks.push({
       id: `${project.name.toLowerCase().replace(/\s+/g, "-")}-twitter`,
       label: `Follow ${project.name} on Twitter`,
       url: project.twitter,
+      boxType,
+      xpValue: xpValueMap[boxType],
     });
   }
 
   // Task 2: Visit website (if available)
   if (project.website) {
+    const boxType = getRandomBoxType();
     tasks.push({
       id: `${project.name.toLowerCase().replace(/\s+/g, "-")}-website`,
       label: `Visit ${project.name} Website`,
       url: project.website,
+      boxType,
+      xpValue: xpValueMap[boxType],
     });
   }
 
   // Task 3: Explore project (always add at least one task)
   if (tasks.length === 0) {
+    const boxType = getRandomBoxType();
     // If no twitter or website, use twitter or a default
     tasks.push({
       id: `${project.name.toLowerCase().replace(/\s+/g, "-")}-explore`,
       label: `Learn about ${project.name}`,
       url: project.twitter || "https://monad.xyz",
+      boxType,
+      xpValue: xpValueMap[boxType],
     });
   } else {
+    const boxType = getRandomBoxType();
     // Add exploration task
     tasks.push({
       id: `${project.name.toLowerCase().replace(/\s+/g, "-")}-explore`,
       label: `Explore ${project.name} Ecosystem`,
       url: project.website || project.twitter || "https://monad.xyz",
+      boxType,
+      xpValue: xpValueMap[boxType],
     });
   }
 

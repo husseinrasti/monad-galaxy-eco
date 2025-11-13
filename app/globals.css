@@ -123,3 +123,22 @@
   animation: twinkle 3s infinite;
 }
 
+/* XP Float Animation */
+@keyframes floatUp {
+  0% {
+    opacity: 0;
+    transform: translateY(0);
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-40px);
+  }
+}
+
+.xp-float {
+  animation: floatUp 1.5s ease-out forwards;
+}
+

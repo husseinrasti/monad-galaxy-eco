@@ -16,6 +16,8 @@ export default defineSchema({
         id: v.string(),
         label: v.string(),
         url: v.string(),
+        boxType: v.union(v.literal("blue"), v.literal("purple"), v.literal("gold")),
+        xpValue: v.number(),
       })
     ),
   }).index("by_name", ["name"]),

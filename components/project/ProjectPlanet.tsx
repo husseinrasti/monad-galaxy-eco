@@ -2,14 +2,16 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { useFrame } from "@react-three/fiber";
+import { useFrame, useLoader } from "@react-three/fiber";
 import * as THREE from "three";
-import { Html, useTexture } from "@react-three/drei";
+import { Float, Html } from "@react-three/drei";
 
 interface Task {
   id: string;
   label: string;
   url: string;
+  boxType: "blue" | "purple" | "gold";
+  xpValue: number;
 }
 
 interface ProjectPlanetProps {
@@ -21,19 +23,10 @@ interface ProjectPlanetProps {
   completingTaskId: string | null;
 }
 
-// Convert index to spherical coordinates for even distribution
-const getSphericalPosition = (index: number, total: number, radius: number) => {
-  // Golden angle for better distribution
-  const phi = Math.PI * (3 - Math.sqrt(5)); // Golden angle in radians
-  const y = 1 - (index / (total - 1)) * 2; // y goes from 1 to -1
-  const radiusAtY = Math.sqrt(1 - y * y); // radius at y
-  const theta = phi * index;
-
-  const x = Math.cos(theta) * radiusAtY * radius;
-  const z = Math.sin(theta) * radiusAtY * radius;
-  const yPos = y * radius;
-
-  return [x, yPos, z];
+const colorMap = {
+  blue: "#4F6DFB",
+  purple: "#836EF9",
+  gold: "#E0B100",
 };
 
 export const ProjectPlanet = ({
@@ -44,13 +37,12 @@ export const ProjectPlanet = ({
   onTaskClick,
   completingTaskId,
 }: ProjectPlanetProps) => {
-  const planetRef = useRef<THREE.Mesh>(null);
-  const groupRef = useRef<THREE.Group>(null);
+  const planetRef = useRef<THREE.Group>(null);
 
   // Auto-rotate the planet
   useFrame((state, delta) => {
-    if (groupRef.current) {
-      groupRef.current.rotation.y += delta * 0.1;
+    if (planetRef.current) {
+      planetRef.current.rotation.y += delta * 0.05;
     }
   });
 
@@ -61,7 +53,7 @@ export const ProjectPlanet = ({
     return "/images/monad-logo.png";
   }, [logo]);
 
-  const planetTexture = useTexture(textureUrl);
+  const planetTexture = useLoader(THREE.TextureLoader, textureUrl);
 
   useEffect(() => {
     if (!planetTexture) {
@@ -73,12 +65,26 @@ export const ProjectPlanet = ({
     planetTexture.needsUpdate = true;
   }, [planetTexture]);
 
+  // Generate random positions for boxes above planet surface
+  const positions = useMemo(() => {
+    return tasks.map(() => {
+      const phi = Math.random() * 2 * Math.PI;
+      const theta = Math.random() * Math.PI;
+      const r = 1.3; // slightly above surface
+      return [
+        r * Math.sin(theta) * Math.cos(phi),
+        r * Math.cos(theta),
+        r * Math.sin(theta) * Math.sin(phi),
+      ] as [number, number, number];
+    });
+  }, [tasks]);
+
   const planetRadius = 1;
 
   return (
-    <group ref={groupRef}>
+    <group ref={planetRef}>
       {/* Main Planet */}
-      <mesh ref={planetRef}>
+      <mesh>
         <sphereGeometry args={[planetRadius, 64, 64]} />
         <meshStandardMaterial
           map={planetTexture}
@@ -90,57 +96,58 @@ export const ProjectPlanet = ({
         />
       </mesh>
 
-      {/* Task Markers */}
-      {tasks.map((task, index) => {
-        const position = getSphericalPosition(index, tasks.length, planetRadius * 1.05);
+      {/* Task Boxes */}
+      {tasks.map((task, i) => {
         const isCompleted = completedTasks.includes(task.id);
         const isCompleting = completingTaskId === task.id;
 
         return (
-          <TaskMarker
+          <Float
             key={task.id}
-            position={position}
-            task={task}
-            isCompleted={isCompleted}
-            isCompleting={isCompleting}
-            onClick={() => onTaskClick(task.id, task.url)}
-            color={color}
-          />
+            position={positions[i]}
+            speed={1.2}
+            rotationIntensity={0.3}
+            floatIntensity={0.5}
+          >
+            <TaskBox
+              task={task}
+              isCompleted={isCompleted}
+              isCompleting={isCompleting}
+              onClick={() => onTaskClick(task.id, task.url)}
+            />
+          </Float>
         );
       })}
     </group>
   );
 };
 
-interface TaskMarkerProps {
-  position: number[];
+interface TaskBoxProps {
   task: Task;
   isCompleted: boolean;
   isCompleting: boolean;
   onClick: () => void;
-  color: string;
 }
 
-const TaskMarker = ({
-  position,
-  task,
-  isCompleted,
-  isCompleting,
-  onClick,
-  color,
-}: TaskMarkerProps) => {
+const TaskBox = ({ task, isCompleted, isCompleting, onClick }: TaskBoxProps) => {
+  const boxRef = useRef<THREE.Group>(null);
   const [hovered, setHovered] = useState(false);
-  const markerRef = useRef<THREE.Mesh>(null);
+  const [showXp, setShowXp] = useState(false);
 
-  useFrame((state) => {
-    if (markerRef.current && (hovered || isCompleting)) {
-      markerRef.current.scale.setScalar(
-        1 + Math.sin(state.clock.elapsedTime * 4) * 0.2
-      );
-    } else if (markerRef.current) {
-      markerRef.current.scale.setScalar(1);
+  useFrame((state, delta) => {
+    if (boxRef.current) {
+      boxRef.current.rotation.y += delta * 0.5;
+      boxRef.current.rotation.x += delta * 0.2;
     }
   });
+
+  const handleClick = () => {
+    if (!isCompleted && !isCompleting) {
+      setShowXp(true);
+      setTimeout(() => setShowXp(false), 2000);
+    }
+    onClick();
+  };
 
   const handlePointerOver = () => {
     setHovered(true);
@@ -152,57 +159,80 @@ const TaskMarker = ({
     document.body.style.cursor = "default";
   };
 
-  const markerColor = isCompleted
-    ? "#10b981" // green for completed
-    : isCompleting
-    ? "#f59e0b" // orange for completing
-    : color;
+  const boxColor = isCompleted
+    ? colorMap[task.boxType]
+    : hovered
+    ? "#888"
+    : "#555";
+
+  const emissiveColor = isCompleted ? colorMap[task.boxType] : "#111";
+  const emissiveIntensity = isCompleted ? 1.5 : hovered ? 0.5 : 0.3;
 
   return (
-    <group position={position}>
-      <mesh
-        ref={markerRef}
-        onClick={onClick}
-        onPointerOver={handlePointerOver}
-        onPointerOut={handlePointerOut}
-      >
-        <sphereGeometry args={[0.05, 16, 16]} />
+    <group
+      ref={boxRef}
+      onClick={handleClick}
+      onPointerOver={handlePointerOver}
+      onPointerOut={handlePointerOut}
+      scale={hovered ? 1.2 : 1}
+    >
+      {/* Box Mesh */}
+      <mesh castShadow>
+        <boxGeometry args={[0.15, 0.15, 0.15]} />
         <meshStandardMaterial
-          color={markerColor}
-          emissive={markerColor}
-          emissiveIntensity={isCompleted ? 0.5 : 1.0}
-          transparent
-          opacity={isCompleted ? 0.7 : 1.0}
+          color={boxColor}
+          emissive={emissiveColor}
+          emissiveIntensity={emissiveIntensity}
+          roughness={0.3}
+          metalness={0.7}
         />
       </mesh>
 
-      {/* Glow effect */}
-      {(hovered || isCompleting) && (
-        <mesh scale={2}>
-          <sphereGeometry args={[0.05, 16, 16]} />
+      {/* Tooltip on hover */}
+      {hovered && !showXp && (
+        <Html center distanceFactor={5}>
+          <div className="bg-monad-black/90 backdrop-blur-md border border-monad-purple/30 rounded-lg px-3 py-2 shadow-lg whitespace-nowrap pointer-events-none">
+            <p className="text-monad-light text-sm font-medium">{task.label}</p>
+            <p className="text-monad-light/60 text-xs mt-1">
+              {isCompleted ? "✓ Completed" : `Reward: ${task.xpValue} XP`}
+            </p>
+            <p
+              className="text-xs mt-1 font-semibold"
+              style={{ color: colorMap[task.boxType] }}
+            >
+              {task.boxType.toUpperCase()} BOX
+            </p>
+          </div>
+        </Html>
+      )}
+
+      {/* XP Animation */}
+      {(showXp || isCompleting) && (
+        <Html center distanceFactor={5}>
+          <div
+            className="xp-float font-bold text-lg pointer-events-none"
+            style={{
+              color: colorMap[task.boxType],
+              textShadow: `0 0 10px ${colorMap[task.boxType]}`,
+            }}
+          >
+            +{task.xpValue} XP
+          </div>
+        </Html>
+      )}
+
+      {/* Glow effect for completed boxes */}
+      {isCompleted && (
+        <mesh scale={1.8}>
+          <boxGeometry args={[0.15, 0.15, 0.15]} />
           <meshBasicMaterial
-            color={markerColor}
+            color={colorMap[task.boxType]}
             transparent
             opacity={0.2}
             side={THREE.BackSide}
           />
         </mesh>
       )}
-
-      {/* Tooltip on hover */}
-      {hovered && (
-        <Html distanceFactor={5}>
-          <div className="bg-monad-black/90 backdrop-blur-md border border-monad-purple/30 rounded-lg px-3 py-2 shadow-lg whitespace-nowrap pointer-events-none">
-            <p className="text-monad-light text-sm font-medium">
-              {task.label}
-            </p>
-            {isCompleted && (
-              <p className="text-green-400 text-xs mt-1">✓ Completed</p>
-            )}
-          </div>
-        </Html>
-      )}
     </group>
   );
 };
-

@@ -2,11 +2,11 @@
 
 import { useQuery, useMutation } from "convex/react";
 import { api } from "@/convex/_generated/api";
-import { useParams, useRouter } from "next/navigation";
+import { useParams } from "next/navigation";
 import { Navbar } from "@/components/navigation/Navbar";
 import { useUser } from "@clerk/nextjs";
 import { motion } from "framer-motion";
-import { ArrowLeft, Award, ExternalLink, Twitter } from "lucide-react";
+import { Award, ExternalLink, Twitter } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Id } from "@/convex/_generated/dataModel";
@@ -17,7 +17,6 @@ import { ProjectPlanet } from "@/components/project/ProjectPlanet";
 
 export default function ProjectPage() {
   const params = useParams();
-  const router = useRouter();
   const { user, isSignedIn } = useUser();
   const projectId = params.id as Id<"projects">;
 
@@ -47,10 +46,6 @@ export default function ProjectPage() {
         setCompletingTaskId(null);
       }
     }
-  };
-
-  const handleBack = () => {
-    router.push("/");
   };
 
   if (!project) {
@@ -87,16 +82,6 @@ export default function ProjectPage() {
           transition={{ duration: 0.6 }}
           className="w-[35%] overflow-y-auto p-8 space-y-6"
         >
-          {/* Back button */}
-          <Button
-            variant="ghost"
-            onClick={handleBack}
-            className="text-monad-light/60 hover:text-monad-light"
-          >
-            <ArrowLeft className="mr-2 h-4 w-4" />
-            Back to Galaxy
-          </Button>
-
           {/* Project Info Card */}
           <Card className="border-monad-purple/30">
             <CardHeader>

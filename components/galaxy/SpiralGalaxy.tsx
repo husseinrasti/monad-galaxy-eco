@@ -12,7 +12,7 @@ const RANDOMNESS = 0.65;
 const RANDOMNESS_POWER = 3.2;
 const INNER_COLOR = "#836EF9";
 const OUTER_COLOR = "#836EF9";
-const ROTATION_SPEED = 0.3;
+const ROTATION_SPEED = 0.4;
 
 const vertexShader = `
   uniform float uTime;

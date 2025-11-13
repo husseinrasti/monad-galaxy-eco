@@ -106,12 +106,12 @@ export const Planet = ({
         // @ts-expect-error - React Three Fiber types
         <mesh scale={1.5}>
           {/* @ts-expect-error - React Three Fiber types */}
-          <sphereGeometry args={[0.3, 48, 48]} />
+          <sphereGeometry args={[0.4, 48, 48]} />
           {/* @ts-expect-error - React Three Fiber types */}
           <meshBasicMaterial
             color={color}
             transparent
-            opacity={0.2}
+            opacity={0.1}
             side={THREE.BackSide}
           />
         </mesh>

@@ -4,7 +4,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useFrame, useLoader } from "@react-three/fiber";
 import * as THREE from "three";
-import { Float, Html } from "@react-three/drei";
+import { Html, Billboard } from "@react-three/drei";
 
 interface Task {
   id: string;
@@ -21,11 +21,12 @@ interface ProjectPlanetProps {
   completedTasks: string[];
   onTaskClick: (taskId: string, url: string) => void;
   completingTaskId: string | null;
+  isSignedIn: boolean;
 }
 
 const colorMap = {
-  blue: "#4F6DFB",
-  purple: "#836EF9",
+  blue: "#85E6FF",
+  purple: "#6E54FF",
   gold: "#E0B100",
 };
 
@@ -36,6 +37,7 @@ export const ProjectPlanet = ({
   completedTasks,
   onTaskClick,
   completingTaskId,
+  isSignedIn,
 }: ProjectPlanetProps) => {
   const planetRef = useRef<THREE.Group>(null);
 
@@ -65,21 +67,20 @@ export const ProjectPlanet = ({
     planetTexture.needsUpdate = true;
   }, [planetTexture]);
 
-  // Generate random positions for boxes above planet surface
+  const planetRadius = 1;
+  const boxOffset = 0.02;
+
+  // Generate positions on planet surface
   const positions = useMemo(() => {
     return tasks.map(() => {
-      const phi = Math.random() * 2 * Math.PI;
-      const theta = Math.random() * Math.PI;
-      const r = 1.3; // slightly above surface
-      return [
-        r * Math.sin(theta) * Math.cos(phi),
-        r * Math.cos(theta),
-        r * Math.sin(theta) * Math.sin(phi),
-      ] as [number, number, number];
+      const v = new THREE.Vector3(
+        Math.random() * 2 - 1,
+        Math.random() * 2 - 1,
+        Math.random() * 2 - 1
+      ).normalize();
+      return v.multiplyScalar(planetRadius + boxOffset);
     });
-  }, [tasks]);
-
-  const planetRadius = 1;
+  }, [tasks, planetRadius]);
 
   return (
     <group ref={planetRef}>
@@ -102,20 +103,16 @@ export const ProjectPlanet = ({
         const isCompleting = completingTaskId === task.id;
 
         return (
-          <Float
+          <TaskBox
             key={task.id}
             position={positions[i]}
-            speed={1.2}
-            rotationIntensity={0.3}
-            floatIntensity={0.5}
-          >
-            <TaskBox
-              task={task}
-              isCompleted={isCompleted}
-              isCompleting={isCompleting}
-              onClick={() => onTaskClick(task.id, task.url)}
-            />
-          </Float>
+            task={task}
+            isCompleted={isCompleted}
+            isCompleting={isCompleting}
+            onClick={() => onTaskClick(task.id, task.url)}
+            projectColor={color}
+            isSignedIn={isSignedIn}
+          />
         );
       })}
     </group>
@@ -123,30 +120,58 @@ export const ProjectPlanet = ({
 };
 
 interface TaskBoxProps {
+  position: THREE.Vector3;
   task: Task;
   isCompleted: boolean;
   isCompleting: boolean;
   onClick: () => void;
+  projectColor: string;
+  isSignedIn: boolean;
 }
 
-const TaskBox = ({ task, isCompleted, isCompleting, onClick }: TaskBoxProps) => {
+const TaskBox = ({
+  position,
+  task,
+  isCompleted,
+  isCompleting,
+  onClick,
+  projectColor,
+  isSignedIn,
+}: TaskBoxProps) => {
   const boxRef = useRef<THREE.Group>(null);
   const [hovered, setHovered] = useState(false);
+  const [hasOpenedUrl, setHasOpenedUrl] = useState(false);
   const [showXp, setShowXp] = useState(false);
 
-  useFrame((state, delta) => {
-    if (boxRef.current) {
-      boxRef.current.rotation.y += delta * 0.5;
-      boxRef.current.rotation.x += delta * 0.2;
-    }
-  });
+  // Load box texture
+  const boxTexture = useLoader(THREE.TextureLoader, "/images/box.png");
 
   const handleClick = () => {
-    if (!isCompleted && !isCompleting) {
+    // If not signed in: just open link
+    if (!isSignedIn) {
+      window.open(task.url, "_blank");
+      return;
+    }
+
+    // If already completed: just open link
+    if (isCompleted) {
+      window.open(task.url, "_blank");
+      return;
+    }
+
+    // First click: open URL
+    if (!hasOpenedUrl) {
+      setHasOpenedUrl(true);
+      window.open(task.url, "_blank");
+      return;
+    }
+
+    // Second click: reveal XP and complete task
+    if (hasOpenedUrl) {
       setShowXp(true);
       setTimeout(() => setShowXp(false), 2000);
+      onClick(); // Triggers the backend mutation
     }
-    onClick();
   };
 
   const handlePointerOver = () => {
@@ -159,80 +184,62 @@ const TaskBox = ({ task, isCompleted, isCompleting, onClick }: TaskBoxProps) => 
     document.body.style.cursor = "default";
   };
 
-  const boxColor = isCompleted
-    ? colorMap[task.boxType]
-    : hovered
-    ? "#888"
-    : "#555";
+  // Compute tint color overlay
+  const computeTint = () => {
+    if (isCompleted || hasOpenedUrl) {
+      // After first click or completed: reveal full box type color
+      return new THREE.Color(colorMap[task.boxType]);
+    }
+    // Unopened: dim/locked tint using project color
+    return new THREE.Color(projectColor).multiplyScalar(0.3);
+  };
 
-  const emissiveColor = isCompleted ? colorMap[task.boxType] : "#111";
-  const emissiveIntensity = isCompleted ? 1.5 : hovered ? 0.5 : 0.3;
+  const computedTint = computeTint();
+  const boxSize = 0.15;
 
   return (
-    <group
-      ref={boxRef}
-      onClick={handleClick}
-      onPointerOver={handlePointerOver}
-      onPointerOut={handlePointerOut}
-      scale={hovered ? 1.2 : 1}
-    >
-      {/* Box Mesh */}
-      <mesh castShadow>
-        <boxGeometry args={[0.15, 0.15, 0.15]} />
-        <meshStandardMaterial
-          color={boxColor}
-          emissive={emissiveColor}
-          emissiveIntensity={emissiveIntensity}
-          roughness={0.3}
-          metalness={0.7}
-        />
-      </mesh>
+    <group position={position.toArray() as [number, number, number]}>
+      <Billboard
+        follow={true}
+        lockX={false}
+        lockY={false}
+        lockZ={false}
+      >
+        <group
+          ref={boxRef}
+          onClick={handleClick}
+          onPointerOver={handlePointerOver}
+          onPointerOut={handlePointerOut}
+          scale={hovered ? 1.15 : 1}
+        >
+          {/* Box Sprite with Texture */}
+          <mesh>
+            <planeGeometry args={[boxSize, boxSize]} />
+            <meshBasicMaterial
+              map={boxTexture}
+              transparent
+              color={computedTint}
+              alphaTest={0.1}
+            />
+          </mesh>
 
-      {/* Tooltip on hover */}
-      {hovered && !showXp && (
-        <Html center distanceFactor={5}>
-          <div className="bg-monad-black/90 backdrop-blur-md border border-monad-purple/30 rounded-lg px-3 py-2 shadow-lg whitespace-nowrap pointer-events-none">
-            <p className="text-monad-light text-sm font-medium">{task.label}</p>
-            <p className="text-monad-light/60 text-xs mt-1">
-              {isCompleted ? "✓ Completed" : `Reward: ${task.xpValue} XP`}
-            </p>
-            <p
-              className="text-xs mt-1 font-semibold"
-              style={{ color: colorMap[task.boxType] }}
+        {/* XP Animation */}
+        {(showXp || isCompleting) && (
+          <Html center distanceFactor={5}>
+            <div
+              className="xp-float font-bold text-lg pointer-events-none"
+              style={{
+                color: colorMap[task.boxType],
+                textShadow: `0 0 10px ${colorMap[task.boxType]}`,
+              }}
             >
-              {task.boxType.toUpperCase()} BOX
-            </p>
-          </div>
-        </Html>
-      )}
+              +{task.xpValue} XP
+            </div>
+          </Html>
+        )}
 
-      {/* XP Animation */}
-      {(showXp || isCompleting) && (
-        <Html center distanceFactor={5}>
-          <div
-            className="xp-float font-bold text-lg pointer-events-none"
-            style={{
-              color: colorMap[task.boxType],
-              textShadow: `0 0 10px ${colorMap[task.boxType]}`,
-            }}
-          >
-            +{task.xpValue} XP
-          </div>
-        </Html>
-      )}
-
-      {/* Glow effect for completed boxes */}
-      {isCompleted && (
-        <mesh scale={1.8}>
-          <boxGeometry args={[0.15, 0.15, 0.15]} />
-          <meshBasicMaterial
-            color={colorMap[task.boxType]}
-            transparent
-            opacity={0.2}
-            side={THREE.BackSide}
-          />
-        </mesh>
-      )}
+        </group>
+      </Billboard>
     </group>
   );
 };

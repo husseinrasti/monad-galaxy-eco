@@ -23,6 +23,8 @@ interface SeedProject {
     id: string;
     label: string;
     url: string;
+    boxType: "blue" | "purple" | "gold";
+    xpValue: number;
   }>;
 }
 

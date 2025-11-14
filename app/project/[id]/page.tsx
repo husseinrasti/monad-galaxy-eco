@@ -30,9 +30,6 @@ export default function ProjectPage() {
   const [completingTaskId, setCompletingTaskId] = useState<string | null>(null);
 
   const handleTaskClick = async (taskId: string, url: string) => {
-    // Open link in new tab
-    window.open(url, "_blank");
-
     // Mark as completed if user is signed in
     if (isSignedIn && user) {
       setCompletingTaskId(taskId);
@@ -251,6 +248,7 @@ export default function ProjectPage() {
                   completedTasks={completedTasks}
                   onTaskClick={handleTaskClick}
                   completingTaskId={completingTaskId}
+                  isSignedIn={!!isSignedIn}
                 />
               </Suspense>
             </Canvas>

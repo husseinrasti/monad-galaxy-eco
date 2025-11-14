@@ -85,6 +85,12 @@ const main = async () => {
     }
 
     console.log(`\n🎉 Success! Seeded ${seededCount} projects to Convex`);
+    
+    // Seed categories based on projects
+    console.log("\n📂 Seeding categories...");
+    await client.mutation(api.seed.seedCategories, {});
+    console.log("✅ Categories seeded successfully!");
+    
     console.log(`\n🚀 Next steps:`);
     console.log(`   1. Start the app: npm run dev`);
     console.log(`   2. Open: http://localhost:3000`);

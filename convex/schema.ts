@@ -22,6 +22,14 @@ export default defineSchema({
     ),
   }).index("by_name", ["name"]),
 
+  categories: defineTable({
+    name: v.string(),
+    slug: v.string(),
+    projectCount: v.number(),
+  })
+    .index("by_name", ["name"])
+    .index("by_slug", ["slug"]),
+
   userProgress: defineTable({
     userId: v.string(),
     projectId: v.id("projects"),

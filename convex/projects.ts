@@ -64,6 +64,48 @@ export const getById = query({
   },
 });
 
+export const listByCategory = query({
+  args: { category: v.string() },
+  returns: v.array(
+    v.object({
+      _id: v.id("projects"),
+      _creationTime: v.number(),
+      name: v.string(),
+      description: v.string(),
+      category: v.array(v.string()),
+      logo: v.string(),
+      website: v.string(),
+      twitter: v.string(),
+      tags: v.string(),
+      color: v.string(),
+      tasks: v.array(
+        v.object({
+          id: v.string(),
+          label: v.string(),
+          url: v.string(),
+          boxType: v.union(v.literal("blue"), v.literal("purple"), v.literal("gold")),
+          xpValue: v.number(),
+        })
+      ),
+    })
+  ),
+  handler: async (ctx, args) => {
+    const allProjects = await ctx.db.query("projects").collect();
+    
+    if (args.category === "all") {
+      return allProjects;
+    }
+    
+    const filteredProjects = allProjects.filter((project) => {
+      return project.category.some((cat) => 
+        cat.toLowerCase().replace(/\s+/g, "-") === args.category.toLowerCase()
+      );
+    });
+    
+    return filteredProjects;
+  },
+});
+
 export const create = mutation({
   args: {
     name: v.string(),

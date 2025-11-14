@@ -35,6 +35,43 @@ export const seedProjects = mutation({
   },
 });
 
+export const seedCategories = mutation({
+  args: {},
+  returns: v.null(),
+  handler: async (ctx) => {
+    // Get all projects
+    const projects = await ctx.db.query("projects").collect();
+    
+    // Extract all unique categories
+    const categoryMap = new Map<string, number>();
+    
+    for (const project of projects) {
+      for (const category of project.category) {
+        const count = categoryMap.get(category) || 0;
+        categoryMap.set(category, count + 1);
+      }
+    }
+    
+    // Delete existing categories
+    const existingCategories = await ctx.db.query("categories").collect();
+    for (const category of existingCategories) {
+      await ctx.db.delete(category._id);
+    }
+    
+    // Create new categories
+    for (const [name, count] of categoryMap.entries()) {
+      const slug = name.toLowerCase().replace(/\s+/g, "-");
+      await ctx.db.insert("categories", {
+        name,
+        slug,
+        projectCount: count,
+      });
+    }
+    
+    return null;
+  },
+});
+
 export const clearProjects = mutation({
   args: {},
   returns: v.null(),
@@ -42,6 +79,18 @@ export const clearProjects = mutation({
     const projects = await ctx.db.query("projects").collect();
     for (const project of projects) {
       await ctx.db.delete(project._id);
+    }
+    return null;
+  },
+});
+
+export const clearCategories = mutation({
+  args: {},
+  returns: v.null(),
+  handler: async (ctx) => {
+    const categories = await ctx.db.query("categories").collect();
+    for (const category of categories) {
+      await ctx.db.delete(category._id);
     }
     return null;
   },

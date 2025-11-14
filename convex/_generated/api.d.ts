@@ -8,6 +8,7 @@
  * @module
  */
 
+import type * as categories from "../categories.js";
 import type * as projects from "../projects.js";
 import type * as seed from "../seed.js";
 import type * as userProgress from "../userProgress.js";
@@ -27,6 +28,7 @@ import type {
  * ```
  */
 declare const fullApi: ApiFromModules<{
+  categories: typeof categories;
   projects: typeof projects;
   seed: typeof seed;
   userProgress: typeof userProgress;

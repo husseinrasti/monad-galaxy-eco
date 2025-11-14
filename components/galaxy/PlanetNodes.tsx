@@ -1,7 +1,7 @@
 // @ts-nocheck
 "use client";
 
-import { useMemo, useRef } from "react";
+import { useMemo, useRef, memo } from "react";
 import { useFrame } from "@react-three/fiber";
 import { Planet } from "./Planet";
 import { Doc } from "@/convex/_generated/dataModel";
@@ -23,7 +23,7 @@ const RING_CONFIGS = [
   { count: Infinity, radius: 18.5, speed: 0.00016 },
 ];
 
-const OrbitRing = ({ children, rotationSpeed }: { children: React.ReactNode; rotationSpeed: number }) => {
+const OrbitRing = memo(({ children, rotationSpeed, ringIndex }: { children: React.ReactNode; rotationSpeed: number; ringIndex: number }) => {
   const ringRef = useRef<THREE.Group>(null);
 
   useFrame(() => {
@@ -33,9 +33,11 @@ const OrbitRing = ({ children, rotationSpeed }: { children: React.ReactNode; rot
   });
 
   return <group ref={ringRef}>{children}</group>;
-};
+});
 
-export const PlanetNodes = ({ projects, onPlanetClick }: PlanetNodesProps) => {
+OrbitRing.displayName = "OrbitRing";
+
+export const PlanetNodes = memo(({ projects, onPlanetClick }: PlanetNodesProps) => {
   const rings = useMemo(() => {
     const result: Array<{
       config: typeof RING_CONFIGS[0];
@@ -56,14 +58,14 @@ export const PlanetNodes = ({ projects, onPlanetClick }: PlanetNodesProps) => {
       for (let i = 0; i < ringSize && projectIndex < projects.length; i++, projectIndex++) {
         const project = projects[projectIndex];
         const angle = (i / ringSize) * Math.PI * 2;
-      const color = project.color || generateProjectColor(project.name);
+        const color = project.color || generateProjectColor(project.name);
 
         planetsInRing.push({
-        project,
+          project,
           angle,
-        color,
+          color,
           logo: project.logo,
-    });
+        });
       }
 
       if (planetsInRing.length > 0) {
@@ -79,7 +81,7 @@ export const PlanetNodes = ({ projects, onPlanetClick }: PlanetNodesProps) => {
   return (
     <group>
       {rings.map((ring, ringIndex) => (
-        <OrbitRing key={ringIndex} rotationSpeed={ring.config.speed}>
+        <OrbitRing key={`ring-${ringIndex}`} rotationSpeed={ring.config.speed} ringIndex={ringIndex}>
           {ring.planets.map(({ project, angle, color, logo }) => {
             const position: [number, number, number] = [
               Math.cos(angle) * ring.config.radius,
@@ -88,20 +90,32 @@ export const PlanetNodes = ({ projects, onPlanetClick }: PlanetNodesProps) => {
             ];
 
             return (
-        <Planet
-          key={project._id}
-          position={position}
-          color={color}
+              <Planet
+                key={project._id}
+                position={position}
+                color={color}
                 logo={logo}
-          name={project.name}
-          category={project.category}
-          onClick={() => onPlanetClick(project._id)}
-        />
+                name={project.name}
+                category={project.category}
+                onClick={() => onPlanetClick(project._id)}
+              />
             );
           })}
         </OrbitRing>
       ))}
     </group>
   );
-};
+}, (prevProps, nextProps) => {
+  // Custom comparison: only re-render if project IDs change
+  if (prevProps.projects.length !== nextProps.projects.length) {
+    return false;
+  }
+  
+  const prevIds = prevProps.projects.map(p => p._id).join(',');
+  const nextIds = nextProps.projects.map(p => p._id).join(',');
+  
+  return prevIds === nextIds;
+});
+
+PlanetNodes.displayName = "PlanetNodes";
 

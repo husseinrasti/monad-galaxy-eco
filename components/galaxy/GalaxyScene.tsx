@@ -1,6 +1,7 @@
 // @ts-nocheck
 "use client";
 
+import { memo } from "react";
 import { Canvas } from "@react-three/fiber";
 import { OrbitControls, Stars } from "@react-three/drei";
 import { EffectComposer, Bloom } from "@react-three/postprocessing";
@@ -16,7 +17,7 @@ interface GalaxySceneProps {
   onPlanetClick: (projectId: string) => void;
 }
 
-export default function GalaxyScene({ projects, onPlanetClick }: GalaxySceneProps) {
+const GalaxyScene = memo(function GalaxyScene({ projects, onPlanetClick }: GalaxySceneProps) {
   return (
     <div className="w-full h-screen">
       <Canvas
@@ -25,6 +26,7 @@ export default function GalaxyScene({ projects, onPlanetClick }: GalaxySceneProp
           fov: 60,
         }}
         gl={{ antialias: true, alpha: true }}
+        frameloop="always"
       >
         <Suspense fallback={null}>
           {/* Ambient lighting */}
@@ -77,5 +79,7 @@ export default function GalaxyScene({ projects, onPlanetClick }: GalaxySceneProp
       </Canvas>
     </div>
   );
-}
+});
+
+export default GalaxyScene;
 

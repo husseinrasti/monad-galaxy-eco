@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useCallback } from "react";
+import { useState, useCallback, useRef } from "react";
 import { useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import dynamic from "next/dynamic";
@@ -17,26 +17,33 @@ const GalaxyView = dynamic(
 );
 
 export const HomeClient = () => {
-  const [selectedCategory, setSelectedCategory] = useState<string>("all");
-  const projects = useQuery(api.projects.listByCategory, { category: selectedCategory });
+  const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
+  const hasLoadedOnce = useRef(false);
+  const projects = useQuery(api.projects.listByCategories, { categories: selectedCategories });
 
   const handlePlanetClick = useCallback((projectId: string) => {
     window.open(`/project/${projectId}`, "_blank");
   }, []);
 
-  const handleCategoryChange = useCallback((category: string) => {
-    setSelectedCategory(category);
+  const handleCategoriesChange = useCallback((categories: string[]) => {
+    setSelectedCategories(categories);
   }, []);
+
+  // Track if we've loaded once to determine initial loading state
+  const isInitialLoading = !projects && !hasLoadedOnce.current;
+  if (projects && !hasLoadedOnce.current) {
+    hasLoadedOnce.current = true;
+  }
 
   return (
     <>
       <CategoryFilter
-        selectedCategory={selectedCategory}
-        onCategoryChange={handleCategoryChange}
+        selectedCategories={selectedCategories}
+        onCategoriesChange={handleCategoriesChange}
       />
       <GalaxyView 
         projects={projects ?? []} 
-        isLoading={!projects}
+        isLoading={isInitialLoading}
         onPlanetClick={handlePlanetClick} 
       />
     </>

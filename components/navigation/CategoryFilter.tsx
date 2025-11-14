@@ -5,65 +5,61 @@ import { useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 
 interface CategoryFilterProps {
-  selectedCategory: string;
-  onCategoryChange: (category: string) => void;
+  selectedCategories: string[];
+  onCategoriesChange: (categories: string[]) => void;
 }
 
 export const CategoryFilter = ({
-  selectedCategory,
-  onCategoryChange,
+  selectedCategories,
+  onCategoriesChange,
 }: CategoryFilterProps) => {
   const categories = useQuery(api.categories.list);
-  const allProjects = useQuery(api.projects.list);
 
-  if (!categories || !allProjects) {
+  if (!categories) {
     return null;
   }
 
-  const allCategories = [
-    { _id: "all" as any, name: "All", slug: "all", projectCount: allProjects.length, _creationTime: 0 },
-    ...categories,
-  ];
+  const handleToggleCategory = (slug: string) => {
+    if (selectedCategories.includes(slug)) {
+      onCategoriesChange(selectedCategories.filter(s => s !== slug));
+    } else {
+      onCategoriesChange([...selectedCategories, slug]);
+    }
+  };
 
   return (
-    <div className="fixed top-16 left-0 right-0 z-40 bg-monad-black/80 backdrop-blur-md border-b border-monad-purple/20">
-      <div className="container mx-auto px-4 py-3">
-        <div className="flex items-center gap-2 overflow-x-auto scrollbar-hide">
-          {allCategories.map((category, index) => {
-            const isSelected = selectedCategory === category.slug;
+    <div className="fixed left-0 top-16 bottom-0 w-64 z-40 bg-monad-black/90 backdrop-blur-md border-r border-monad-purple/20 overflow-y-auto">
+      <div className="p-4">
+        <h3 className="text-lg font-semibold text-monad-purple mb-4">
+          Categories
+        </h3>
+        <div className="space-y-2">
+          {categories.map((category, index) => {
+            const isSelected = selectedCategories.includes(category.slug);
             
             return (
-              <motion.button
+              <motion.label
                 key={category.slug}
-                type="button"
-                initial={{ opacity: 0, y: -10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: index * 0.05 }}
-                onClick={() => onCategoryChange(category.slug)}
-                className={`
-                  flex items-center gap-2 px-4 py-2 rounded-lg
-                  whitespace-nowrap transition-all duration-300
-                  ${
-                    isSelected
-                      ? "bg-monad-purple text-white"
-                      : "bg-monad-purple/10 text-monad-light/80 hover:bg-monad-purple/20"
-                  }
-                `}
+                initial={{ opacity: 0, x: -10 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ delay: index * 0.03 }}
+                className="flex items-center gap-3 px-3 py-2 rounded-lg cursor-pointer transition-all duration-300 hover:bg-monad-purple/10"
               >
-                <span className="font-medium">{category.name}</span>
-                <span
-                  className={`
-                    text-xs px-2 py-0.5 rounded-full
-                    ${
-                      isSelected
-                        ? "bg-white/20"
-                        : "bg-monad-purple/20"
-                    }
-                  `}
-                >
-                  {category.projectCount}
-                </span>
-              </motion.button>
+                <input
+                  type="checkbox"
+                  checked={isSelected}
+                  onChange={() => handleToggleCategory(category.slug)}
+                  className="w-4 h-4 rounded border-monad-purple/50 bg-monad-black/50 text-monad-purple focus:ring-monad-purple focus:ring-offset-0"
+                />
+                <div className="flex-1 flex items-center justify-between">
+                  <span className="text-sm text-monad-light/80 font-medium">
+                    {category.name}
+                  </span>
+                  <span className="text-xs px-2 py-0.5 rounded-full bg-monad-purple/20 text-monad-light/60">
+                    {category.projectCount}
+                  </span>
+                </div>
+              </motion.label>
             );
           })}
         </div>

@@ -67,25 +67,10 @@ export const GalaxyView = memo(function GalaxyView({ projects, isLoading, onPlan
         </motion.div>
       </div>
 
-      {/* Project counter */}
-      <div className="absolute top-28 right-8 z-30">
-        <motion.div
-          initial={{ opacity: 0, scale: 0.8 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.3 }}
-          className="bg-monad-black/50 backdrop-blur-md border border-monad-purple/30 rounded-lg px-4 py-2"
-        >
-          <p className="text-monad-light/60 text-sm">
-            <span className="text-monad-purple font-semibold text-2xl">
-              {projects.length}
-            </span>{" "}
-            Projects
-          </p>
-        </motion.div>
+      {/* Galaxy Scene - offset for left sidebar */}
+      <div className="ml-64">
+        <GalaxyScene projects={projects} onPlanetClick={onPlanetClick} />
       </div>
-
-      {/* Galaxy Scene */}
-      <GalaxyScene projects={projects} onPlanetClick={onPlanetClick} />
     </>
   );
 });

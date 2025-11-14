@@ -106,6 +106,56 @@ export const listByCategory = query({
   },
 });
 
+export const listByCategories = query({
+  args: { categories: v.array(v.string()) },
+  returns: v.array(
+    v.object({
+      _id: v.id("projects"),
+      _creationTime: v.number(),
+      name: v.string(),
+      description: v.string(),
+      category: v.array(v.string()),
+      logo: v.string(),
+      website: v.string(),
+      twitter: v.string(),
+      tags: v.string(),
+      color: v.string(),
+      tasks: v.array(
+        v.object({
+          id: v.string(),
+          label: v.string(),
+          url: v.string(),
+          boxType: v.union(v.literal("blue"), v.literal("purple"), v.literal("gold")),
+          xpValue: v.number(),
+        })
+      ),
+    })
+  ),
+  handler: async (ctx, args) => {
+    const allProjects = await ctx.db.query("projects").collect();
+    
+    // If no categories selected, return all projects
+    if (args.categories.length === 0) {
+      return allProjects;
+    }
+    
+    // Normalize selected categories to slugs
+    const normalizedCategories = args.categories.map(cat => 
+      cat.toLowerCase().replace(/\s+/g, "-")
+    );
+    
+    // Filter projects that have ANY of the selected categories
+    const filteredProjects = allProjects.filter((project) => {
+      return project.category.some((cat) => {
+        const catSlug = cat.toLowerCase().replace(/\s+/g, "-");
+        return normalizedCategories.includes(catSlug);
+      });
+    });
+    
+    return filteredProjects;
+  },
+});
+
 export const create = mutation({
   args: {
     name: v.string(),

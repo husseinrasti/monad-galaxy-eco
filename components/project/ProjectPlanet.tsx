@@ -70,7 +70,7 @@ export const ProjectPlanet = ({
   const planetRadius = 1;
   const boxSize = 0.15;
   // Offset boxes by half their size plus clearance to prevent intersection
-  const boxOffset = boxSize * 0.5 + 0.05;
+  const boxOffset = boxSize * 0.2 + 0.03;
 
   // Generate positions on planet surface
   const positions = useMemo(() => {
@@ -95,7 +95,7 @@ export const ProjectPlanet = ({
           roughness={0.45}
           metalness={0.15}
           emissive={color}
-          emissiveIntensity={0.3}
+          emissiveIntensity={0.5}
         />
       </mesh>
 

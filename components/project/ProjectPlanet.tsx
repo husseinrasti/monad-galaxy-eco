@@ -68,7 +68,9 @@ export const ProjectPlanet = ({
   }, [planetTexture]);
 
   const planetRadius = 1;
-  const boxOffset = 0.02;
+  const boxSize = 0.15;
+  // Offset boxes by half their size plus clearance to prevent intersection
+  const boxOffset = boxSize * 0.5 + 0.05;
 
   // Generate positions on planet surface
   const positions = useMemo(() => {
@@ -80,7 +82,7 @@ export const ProjectPlanet = ({
       ).normalize();
       return v.multiplyScalar(planetRadius + boxOffset);
     });
-  }, [tasks, planetRadius]);
+  }, [tasks, planetRadius, boxOffset]);
 
   return (
     <group ref={planetRef}>
@@ -112,6 +114,7 @@ export const ProjectPlanet = ({
             onClick={() => onTaskClick(task.id, task.url)}
             projectColor={color}
             isSignedIn={isSignedIn}
+            boxSize={boxSize}
           />
         );
       })}
@@ -127,6 +130,7 @@ interface TaskBoxProps {
   onClick: () => void;
   projectColor: string;
   isSignedIn: boolean;
+  boxSize: number;
 }
 
 const TaskBox = ({
@@ -137,6 +141,7 @@ const TaskBox = ({
   onClick,
   projectColor,
   isSignedIn,
+  boxSize,
 }: TaskBoxProps) => {
   const boxRef = useRef<THREE.Group>(null);
   const [hovered, setHovered] = useState(false);
@@ -195,7 +200,6 @@ const TaskBox = ({
   };
 
   const computedTint = computeTint();
-  const boxSize = 0.15;
 
   return (
     <group position={position.toArray() as [number, number, number]}>

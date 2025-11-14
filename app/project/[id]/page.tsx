@@ -203,9 +203,9 @@ export default function ProjectPage() {
                 How to Complete Tasks
               </h3>
               <ul className="text-monad-light/60 text-sm space-y-2">
-                <li>• Click on any task marker on the planet</li>
-                <li>• Complete the task at the destination</li>
-                <li>• Return to see your progress updated</li>
+                <li>• Find and open boxes around the planet</li>
+                <li>• Each box contains a task to complete</li>
+                <li>• Click on boxes to reveal and access tasks</li>
                 <li>• Complete all tasks to earn the project badge!</li>
               </ul>
             </CardContent>

@@ -6,7 +6,7 @@ import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 
 const PARTICLE_COUNT = 230500;
-const BRANCHES = 4;
+const BRANCHES = 7;
 const RADIUS = 3;
 const RANDOMNESS = 0.65;
 const RANDOMNESS_POWER = 3.2;

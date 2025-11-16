@@ -11,11 +11,28 @@ export default {
     extend: {
       colors: {
         monad: {
-          purple: "#836EF9",
-          light: "#FBFAF9",
-          dark: "#200052",
-          pink: "#A0055D",
-          black: "#0E100F",
+          purple: "#6E54FF",
+          light: "#FFFFFF",
+          dark: "#0E091C",
+          pink: "#FF8EE4",
+          black: "#000000",
+        },
+        primary: {
+          DEFAULT: "hsl(var(--primary))",
+          foreground: "hsl(var(--primary-foreground))",
+          50: "#FFFFFF",
+          100: "#DDD7FE",
+          500: "#6E54FF",
+          900: "#0E091C",
+          950: "#000000",
+        },
+        secondary: {
+          DEFAULT: "hsl(var(--secondary))",
+          foreground: "hsl(var(--secondary-foreground))",
+          cyan: "#85E6FF",
+          blue: "#B9E3F9",
+          pink: "#FF8EE4",
+          orange: "#FFAE45",
         },
         background: "hsl(var(--background))",
         foreground: "hsl(var(--foreground))",
@@ -26,14 +43,6 @@ export default {
         popover: {
           DEFAULT: "hsl(var(--popover))",
           foreground: "hsl(var(--popover-foreground))",
-        },
-        primary: {
-          DEFAULT: "hsl(var(--primary))",
-          foreground: "hsl(var(--primary-foreground))",
-        },
-        secondary: {
-          DEFAULT: "hsl(var(--secondary))",
-          foreground: "hsl(var(--secondary-foreground))",
         },
         muted: {
           DEFAULT: "hsl(var(--muted))",

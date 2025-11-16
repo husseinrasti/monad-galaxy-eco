@@ -10,8 +10,8 @@ const BRANCHES = 7;
 const RADIUS = 3;
 const RANDOMNESS = 0.65;
 const RANDOMNESS_POWER = 3.2;
-const INNER_COLOR = "#836EF9";
-const OUTER_COLOR = "#836EF9";
+const INNER_COLOR = "#6E54FF";
+const OUTER_COLOR = "#6E54FF";
 const ROTATION_SPEED = 0.4;
 
 const vertexShader = `

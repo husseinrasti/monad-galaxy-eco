@@ -36,9 +36,9 @@ export const TaskPath = ({
       >
         <defs>
           <linearGradient id="pathGradient" x1="0%" y1="0%" x2="100%" y2="0%">
-            <stop offset="0%" stopColor="#836EF9" stopOpacity="0.3" />
-            <stop offset="50%" stopColor="#836EF9" stopOpacity="0.6" />
-            <stop offset="100%" stopColor="#836EF9" stopOpacity="0.3" />
+            <stop offset="0%" stopColor="#6E54FF" stopOpacity="0.3" />
+            <stop offset="50%" stopColor="#6E54FF" stopOpacity="0.6" />
+            <stop offset="100%" stopColor="#6E54FF" stopOpacity="0.3" />
           </linearGradient>
         </defs>
         

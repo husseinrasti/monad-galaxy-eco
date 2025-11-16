@@ -35,16 +35,16 @@ interface SeedProject {
 }
 
 const colors = [
-  "#836EF9", // Monad Purple
-  "#A0055D", // Pink
-  "#00D4FF", // Cyan
-  "#FF6B9D", // Rose
-  "#FFB800", // Gold
+  "#6E54FF", // Monad Primary Purple
+  "#FF8EE4", // Secondary Pink
+  "#85E6FF", // Secondary Cyan
+  "#B9E3F9", // Secondary Light Blue
+  "#FFAE45", // Secondary Orange
   "#00FF94", // Green
   "#9D4EDD", // Violet
-  "#FF6F3C", // Orange
+  "#FF6B9D", // Rose
   "#3DDC97", // Teal
-  "#FF5E78", // Red-Pink
+  "#FF6F3C", // Orange
 ];
 
 const generateColor = (name: string): string => {

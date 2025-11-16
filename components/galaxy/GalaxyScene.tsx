@@ -33,7 +33,7 @@ const GalaxyScene = memo(function GalaxyScene({ projects, onPlanetClick }: Galax
           {/* @ts-expect-error - React Three Fiber types */}
           <ambientLight intensity={0.3} />
           {/* @ts-expect-error - React Three Fiber types */}
-          <pointLight position={[0, 0, 0]} intensity={2} color="#836EF9" />
+          <pointLight position={[0, 0, 0]} intensity={2} color="#6E54FF" />
 
           {/* Stars background */}
           <Stars

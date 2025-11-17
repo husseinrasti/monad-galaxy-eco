@@ -51,8 +51,8 @@ export const GalaxyView = memo(function GalaxyView({ projects, isLoading, onPlan
         </motion.div>
       </motion.div>
 
-      {/* Galaxy Scene - offset for left sidebar on desktop only */}
-      <div className="md:ml-64">
+      {/* Galaxy Scene - with top padding for horizontal category bar */}
+      <div className="pt-20 sm:pt-24">
         <GalaxyScene projects={projects} onPlanetClick={onPlanetClick} />
       </div>
     </>

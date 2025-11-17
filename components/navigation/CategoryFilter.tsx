@@ -1,10 +1,9 @@
 "use client";
 
-import { motion, AnimatePresence } from "framer-motion";
+import { motion } from "framer-motion";
 import { useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
-import { useState } from "react";
-import { Menu, X } from "lucide-react";
+import { Check } from "lucide-react";
 
 interface CategoryFilterProps {
   selectedCategories: string[];
@@ -16,7 +15,6 @@ export const CategoryFilter = ({
   onCategoriesChange,
 }: CategoryFilterProps) => {
   const categories = useQuery(api.categories.list);
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
   if (!categories) {
     return null;
@@ -30,99 +28,92 @@ export const CategoryFilter = ({
     }
   };
 
-  const CategoryContent = () => (
-    <div className="p-4 md:p-4">
-      <div className="flex items-center justify-between mb-4">
-        <h3 className="text-lg font-semibold text-monad-purple">
+  return (
+    <div className="fixed top-16 left-0 right-0 z-40 bg-monad-black/90 backdrop-blur-md border-b border-monad-purple/20">
+      <div className="container mx-auto px-3 sm:px-4 py-3 sm:py-4">
+        {/* Title - hidden on mobile for space */}
+        <h3 className="hidden sm:block text-sm font-semibold text-monad-purple mb-3">
           Categories
         </h3>
-        {/* Close button for mobile */}
-        <button
-          onClick={() => setIsMobileMenuOpen(false)}
-          className="md:hidden text-monad-light/60 hover:text-monad-light transition-colors"
-          aria-label="Close menu"
-        >
-          <X className="w-6 h-6" />
-        </button>
-      </div>
-      <div className="space-y-2 max-h-[calc(100vh-8rem)] md:max-h-none overflow-y-auto">
-        {categories.map((category, index) => {
-          const isSelected = selectedCategories.includes(category.slug);
+        
+        {/* Horizontal scrollable pill container */}
+        <div className="relative">
+          <div 
+            className="flex gap-2 sm:gap-3 overflow-x-auto scrollbar-hide pb-2 sm:pb-0"
+            style={{
+              WebkitOverflowScrolling: 'touch',
+              scrollbarWidth: 'none',
+              msOverflowStyle: 'none'
+            }}
+          >
+            {categories.map((category, index) => {
+              const isSelected = selectedCategories.includes(category.slug);
+              
+              return (
+                <motion.button
+                  key={category.slug}
+                  initial={{ opacity: 0, scale: 0.9 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  transition={{ 
+                    delay: index * 0.03,
+                    duration: 0.2
+                  }}
+                  whileHover={{ scale: 1.05 }}
+                  whileTap={{ scale: 0.95 }}
+                  onClick={() => handleToggleCategory(category.slug)}
+                  className={`
+                    flex items-center gap-2 px-3 sm:px-4 py-2 sm:py-2.5
+                    rounded-full whitespace-nowrap flex-shrink-0
+                    font-medium text-xs sm:text-sm
+                    transition-all duration-300 ease-in-out
+                    ${
+                      isSelected
+                        ? 'bg-monad-purple text-white shadow-lg shadow-monad-purple/30 border-2 border-monad-purple'
+                        : 'bg-monad-black/40 text-monad-light/70 border-2 border-monad-purple/30 hover:border-monad-purple/50 hover:bg-monad-purple/10 hover:text-monad-light'
+                    }
+                  `}
+                >
+                  {/* Checkmark indicator for selected state */}
+                  {isSelected && (
+                    <motion.div
+                      initial={{ scale: 0, rotate: -180 }}
+                      animate={{ scale: 1, rotate: 0 }}
+                      exit={{ scale: 0, rotate: 180 }}
+                      transition={{ type: "spring", stiffness: 500, damping: 30 }}
+                    >
+                      <Check className="w-3 h-3 sm:w-4 sm:h-4" strokeWidth={3} />
+                    </motion.div>
+                  )}
+                  
+                  {/* Category name */}
+                  <span>{category.name}</span>
+                  
+                  {/* Project count bubble */}
+                  <span 
+                    className={`
+                      flex items-center justify-center
+                      min-w-[20px] h-5 px-1.5 rounded-full
+                      text-[10px] sm:text-xs font-bold
+                      transition-colors duration-300
+                      ${
+                        isSelected
+                          ? 'bg-white/20 text-white'
+                          : 'bg-monad-purple/20 text-monad-purple'
+                      }
+                    `}
+                  >
+                    {category.projectCount}
+                  </span>
+                </motion.button>
+              );
+            })}
+          </div>
           
-          return (
-            <motion.label
-              key={category.slug}
-              initial={{ opacity: 0, x: -10 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ delay: index * 0.03 }}
-              className="flex items-center gap-3 px-3 py-2 rounded-lg cursor-pointer transition-all duration-300 hover:bg-monad-purple/10"
-            >
-              <input
-                type="checkbox"
-                checked={isSelected}
-                onChange={() => handleToggleCategory(category.slug)}
-                className="w-4 h-4 rounded border-monad-purple/50 bg-monad-black/50 text-monad-purple focus:ring-monad-purple focus:ring-offset-0"
-              />
-              <div className="flex-1 flex items-center justify-between">
-                <span className="text-sm text-monad-light/80 font-medium">
-                  {category.name}
-                </span>
-                <span className="text-xs px-2 py-0.5 rounded-full bg-monad-purple/20 text-monad-light/60">
-                  {category.projectCount}
-                </span>
-              </div>
-            </motion.label>
-          );
-        })}
+          {/* Fade gradient on mobile to indicate scrollability */}
+          <div className="md:hidden absolute right-0 top-0 bottom-2 w-12 bg-gradient-to-l from-monad-black/90 to-transparent pointer-events-none" />
+        </div>
       </div>
     </div>
-  );
-
-  return (
-    <>
-      {/* Mobile menu button - fixed at top left */}
-      <button
-        onClick={() => setIsMobileMenuOpen(true)}
-        className="md:hidden fixed left-4 top-20 z-50 p-3 rounded-lg bg-monad-purple/20 backdrop-blur-md border border-monad-purple/30 hover:bg-monad-purple/30 transition-all"
-        aria-label="Open categories menu"
-      >
-        <Menu className="w-5 h-5 text-monad-light" />
-      </button>
-
-      {/* Desktop sidebar - hidden on mobile */}
-      <div className="hidden md:block fixed left-0 top-16 bottom-0 w-64 z-40 bg-monad-black/90 backdrop-blur-md border-r border-monad-purple/20 overflow-y-auto">
-        <CategoryContent />
-      </div>
-
-      {/* Mobile drawer */}
-      <AnimatePresence>
-        {isMobileMenuOpen && (
-          <>
-            {/* Backdrop */}
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              onClick={() => setIsMobileMenuOpen(false)}
-              className="md:hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm"
-            />
-            
-            {/* Drawer */}
-            <motion.div
-              initial={{ x: "-100%" }}
-              animate={{ x: 0 }}
-              exit={{ x: "-100%" }}
-              transition={{ type: "spring", damping: 25, stiffness: 200 }}
-              className="md:hidden fixed left-0 top-0 bottom-0 w-80 max-w-[85vw] z-50 bg-monad-black/95 backdrop-blur-md border-r border-monad-purple/20 overflow-y-auto"
-            >
-              <div className="pt-20">
-                <CategoryContent />
-              </div>
-            </motion.div>
-          </>
-        )}
-      </AnimatePresence>
-    </>
   );
 };
 

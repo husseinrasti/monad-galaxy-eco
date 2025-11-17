@@ -141,7 +141,7 @@ export const EnhancedCameraControls = () => {
       // Min distance: shows whole galaxy (increased from 5)
       minDistance={8}
       // Max distance: prevent zooming too far out
-      maxDistance={35}
+      maxDistance={45}
       
       // Polar angle limits (prevent going too low or too high)
       minPolarAngle={Math.PI / 6} // 30 degrees from top

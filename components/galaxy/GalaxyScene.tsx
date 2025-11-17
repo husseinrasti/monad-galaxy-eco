@@ -1,7 +1,7 @@
 // @ts-nocheck
 "use client";
 
-import { memo } from "react";
+import { memo, useEffect, useState } from "react";
 import { Canvas } from "@react-three/fiber";
 import { Stars } from "@react-three/drei";
 import { EffectComposer, Bloom } from "@react-three/postprocessing";
@@ -19,12 +19,27 @@ interface GalaxySceneProps {
 }
 
 const GalaxyScene = memo(function GalaxyScene({ projects, onPlanetClick }: GalaxySceneProps) {
+  const [isMobile, setIsMobile] = useState(false);
+
+  useEffect(() => {
+    const checkMobile = () => {
+      setIsMobile(window.innerWidth < 768);
+    };
+    checkMobile();
+    window.addEventListener('resize', checkMobile);
+    return () => window.removeEventListener('resize', checkMobile);
+  }, []);
+
+  // Adjust camera position for mobile - further back to see more of the galaxy
+  const cameraPosition: [number, number, number] = isMobile ? [0, 8, 22] : [0, 5, 15];
+  const cameraFov = isMobile ? 70 : 60;
+
   return (
     <div className="w-full h-screen">
       <Canvas
         camera={{
-          position: [0, 5, 15],
-          fov: 60,
+          position: cameraPosition,
+          fov: cameraFov,
         }}
         gl={{ antialias: true, alpha: true }}
         frameloop="always"

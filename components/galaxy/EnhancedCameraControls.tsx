@@ -11,8 +11,6 @@ export const EnhancedCameraControls = () => {
   const { camera, gl } = useThree();
   const lastInteractionTime = useRef(Date.now());
   const isAutoReturning = useRef(false);
-  const targetPosition = useRef(new THREE.Vector3(0, 5, 15));
-  const targetTarget = useRef(new THREE.Vector3(0, 0, 0));
   const mousePosition = useRef({ x: 0, y: 0 });
   const parallaxOffset = useRef(new THREE.Vector3(0, 0, 0));
   const [isMobile, setIsMobile] = useState(false);
@@ -20,12 +18,24 @@ export const EnhancedCameraControls = () => {
   // Detect mobile devices
   useEffect(() => {
     const checkMobile = () => {
-      setIsMobile(window.innerWidth <= 768 || 'ontouchstart' in window);
+      setIsMobile(window.innerWidth < 768);
     };
     checkMobile();
     window.addEventListener('resize', checkMobile);
     return () => window.removeEventListener('resize', checkMobile);
   }, []);
+
+  // Set target position based on mobile/desktop
+  const targetPosition = useRef(new THREE.Vector3(0, 5, 15));
+  const targetTarget = useRef(new THREE.Vector3(0, 0, 0));
+
+  useEffect(() => {
+    if (isMobile) {
+      targetPosition.current.set(0, 8, 22);
+    } else {
+      targetPosition.current.set(0, 5, 15);
+    }
+  }, [isMobile]);
 
   // Track mouse position for parallax (only on desktop)
   useEffect(() => {

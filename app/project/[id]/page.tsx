@@ -71,13 +71,13 @@ export default function ProjectPage() {
     <main className="min-h-screen galaxy-bg">
       <Navbar />
 
-      <div className="flex h-screen pt-16">
+      <div className="flex flex-col lg:flex-row min-h-screen lg:h-screen pt-16">
         {/* Left Panel - Project Info */}
         <motion.div
           initial={{ opacity: 0, x: -20 }}
           animate={{ opacity: 1, x: 0 }}
           transition={{ duration: 0.6 }}
-          className="w-[35%] overflow-y-auto p-8 space-y-6"
+          className="w-full lg:w-[35%] overflow-y-auto p-4 sm:p-6 lg:p-8 space-y-4 sm:space-y-6"
         >
           {/* Project Info Card */}
           <Card className="border-monad-purple/30">
@@ -88,13 +88,13 @@ export default function ProjectPage() {
                   <img
                     src={project.logo}
                     alt={project.name}
-                    className="w-24 h-24 rounded-lg border-2 border-monad-purple/30"
+                    className="w-16 h-16 sm:w-20 sm:h-20 lg:w-24 lg:h-24 rounded-lg border-2 border-monad-purple/30"
                   />
                 </div>
               )}
 
               {/* Project Name */}
-              <CardTitle className="text-3xl font-heading text-monad-light mb-3">
+              <CardTitle className="text-2xl sm:text-3xl font-heading text-monad-light mb-3">
                 {project.name}
               </CardTitle>
 
@@ -103,7 +103,7 @@ export default function ProjectPage() {
                 {project.category.map((cat) => (
                   <span
                     key={cat}
-                    className="px-3 py-1 rounded-full bg-monad-purple/20 text-monad-purple text-xs font-medium"
+                    className="px-2 sm:px-3 py-1 rounded-full bg-monad-purple/20 text-monad-purple text-xs font-medium"
                   >
                     {cat}
                   </span>
@@ -113,7 +113,7 @@ export default function ProjectPage() {
               {/* Links */}
               <div className="flex gap-2 mb-4">
                 {project.twitter && (
-                  <Button variant="outline" size="icon" asChild>
+                  <Button variant="outline" size="sm" asChild>
                     <a
                       href={project.twitter}
                       target="_blank"
@@ -125,7 +125,7 @@ export default function ProjectPage() {
                   </Button>
                 )}
                 {project.website && (
-                  <Button variant="outline" size="icon" asChild>
+                  <Button variant="outline" size="sm" asChild>
                     <a
                       href={project.website}
                       target="_blank"
@@ -139,18 +139,18 @@ export default function ProjectPage() {
               </div>
 
               {/* Description */}
-              <p className="text-monad-light/80 leading-relaxed text-sm">
+              <p className="text-monad-light/80 leading-relaxed text-sm sm:text-base">
                 {project.description}
               </p>
             </CardHeader>
 
             {/* Progress Stats */}
             {isSignedIn && (
-              <CardContent className="border-t border-monad-purple/20">
+              <CardContent className="border-t border-monad-purple/20 py-4">
                 <div className="space-y-4">
                   <div>
-                    <p className="text-monad-light/60 text-sm mb-1">Progress</p>
-                    <p className="text-2xl font-bold text-monad-purple">
+                    <p className="text-monad-light/60 text-xs sm:text-sm mb-1">Progress</p>
+                    <p className="text-xl sm:text-2xl font-bold text-monad-purple">
                       {completedTasks.length} / {project.tasks.length}
                     </p>
                     <div className="mt-2 w-full bg-monad-purple/20 rounded-full h-2">
@@ -167,15 +167,15 @@ export default function ProjectPage() {
                     </div>
                   </div>
                   <div>
-                    <p className="text-monad-light/60 text-sm mb-1">XP Earned</p>
-                    <p className="text-2xl font-bold text-monad-purple">
+                    <p className="text-monad-light/60 text-xs sm:text-sm mb-1">XP Earned</p>
+                    <p className="text-xl sm:text-2xl font-bold text-monad-purple">
                       {xpEarned}
                     </p>
                   </div>
                   {allTasksCompleted && (
-                    <div className="flex items-center gap-2 p-3 bg-yellow-500/10 rounded-lg border border-yellow-500/30">
-                      <Award className="h-6 w-6 text-yellow-500" />
-                      <span className="text-yellow-500 font-semibold">
+                    <div className="flex items-center gap-2 p-2 sm:p-3 bg-yellow-500/10 rounded-lg border border-yellow-500/30">
+                      <Award className="h-5 w-5 sm:h-6 sm:w-6 text-yellow-500 flex-shrink-0" />
+                      <span className="text-yellow-500 font-semibold text-sm sm:text-base">
                         Badge Earned!
                       </span>
                     </div>
@@ -188,8 +188,8 @@ export default function ProjectPage() {
           {/* Sign-in prompt if not authenticated */}
           {!isSignedIn && project.tasks.length > 0 && (
             <Card className="border-monad-purple/30 bg-monad-purple/10">
-              <CardContent className="py-6 text-center">
-                <p className="text-monad-light text-sm">
+              <CardContent className="py-4 sm:py-6 text-center">
+                <p className="text-monad-light text-xs sm:text-sm">
                   Sign in to track your progress and earn badges!
                 </p>
               </CardContent>
@@ -198,11 +198,11 @@ export default function ProjectPage() {
 
           {/* Instructions */}
           <Card className="border-monad-purple/30">
-            <CardContent className="py-4">
-              <h3 className="text-monad-light font-semibold mb-2">
+            <CardContent className="py-3 sm:py-4">
+              <h3 className="text-monad-light font-semibold mb-2 text-sm sm:text-base">
                 How to Complete Tasks
               </h3>
-              <ul className="text-monad-light/60 text-sm space-y-2">
+              <ul className="text-monad-light/60 text-xs sm:text-sm space-y-1 sm:space-y-2">
                 <li>• Find and open boxes around the planet</li>
                 <li>• Each box contains a task to complete</li>
                 <li>• Click on boxes to reveal and access tasks</li>
@@ -217,7 +217,7 @@ export default function ProjectPage() {
           initial={{ opacity: 0, x: 20 }}
           animate={{ opacity: 1, x: 0 }}
           transition={{ duration: 0.6, delay: 0.2 }}
-          className="flex-1 relative"
+          className="flex-1 relative min-h-[400px] lg:min-h-0"
         >
           {project.tasks.length > 0 ? (
             <Canvas shadows>

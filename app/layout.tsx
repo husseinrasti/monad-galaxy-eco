@@ -18,6 +18,12 @@ export const metadata: Metadata = {
   title: "Monad Galaxy - Explore the Monad Ecosystem",
   description:
     "An immersive web-based discovery experience for the Monad ecosystem. Explore projects, complete tasks, and earn badges.",
+  viewport: {
+    width: "device-width",
+    initialScale: 1,
+    maximumScale: 5,
+    userScalable: true,
+  },
 };
 
 export default function RootLayout({

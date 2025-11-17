@@ -3,13 +3,14 @@
 
 import { memo } from "react";
 import { Canvas } from "@react-three/fiber";
-import { OrbitControls, Stars } from "@react-three/drei";
+import { Stars } from "@react-three/drei";
 import { EffectComposer, Bloom } from "@react-three/postprocessing";
 import { KernelSize } from "postprocessing";
 import { Suspense } from "react";
 import { MonadCore } from "./MonadCore";
 import { SpiralGalaxy } from "./SpiralGalaxy";
 import { PlanetNodes } from "./PlanetNodes";
+import { EnhancedCameraControls } from "./EnhancedCameraControls";
 import type { Doc } from "@/convex/_generated/dataModel";
 
 interface GalaxySceneProps {
@@ -55,16 +56,8 @@ const GalaxyScene = memo(function GalaxyScene({ projects, onPlanetClick }: Galax
           {/* Project planets */}
           <PlanetNodes projects={projects} onPlanetClick={onPlanetClick} />
 
-          {/* Camera controls */}
-          <OrbitControls
-            enableZoom={true}
-            enablePan={true}
-            enableRotate={true}
-            minDistance={5}
-            maxDistance={50}
-            minPolarAngle={Math.PI / 4}
-            maxPolarAngle={Math.PI / 1.5}
-          />
+          {/* Enhanced Camera controls with smooth damping, auto-center, and parallax */}
+          <EnhancedCameraControls />
 
           {/* Post-processing effects */}
           <EffectComposer>

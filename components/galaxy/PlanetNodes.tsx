@@ -9,7 +9,7 @@ import { generateProjectColor } from "@/lib/utils";
 
 interface PlanetNodesProps {
   projects: Array<Doc<"projects">>;
-  onPlanetClick: (projectId: string) => void;
+  onPlanetClick: (projectId: string, screenPosition: { x: number; y: number }, project: Doc<"projects">, color: string) => void;
 }
 
 const RING_CONFIGS = [
@@ -99,7 +99,7 @@ export const PlanetNodes = memo(({ projects, onPlanetClick }: PlanetNodesProps) 
                 logo={logo}
                 name={project.name}
                 category={project.category}
-                onClick={() => onPlanetClick(project._id)}
+                onClick={(screenPosition) => onPlanetClick(project._id, screenPosition, project, color)}
                 planetSize={planetSize}
               />
             );

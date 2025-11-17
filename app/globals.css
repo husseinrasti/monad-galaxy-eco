@@ -156,3 +156,27 @@
   display: none;
 }
 
+/* Custom scrollbar for dialog */
+.custom-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(110, 84, 255, 0.5) rgba(110, 84, 255, 0.1);
+}
+
+.custom-scrollbar::-webkit-scrollbar {
+  width: 8px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: rgba(110, 84, 255, 0.1);
+  border-radius: 4px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: rgba(110, 84, 255, 0.5);
+  border-radius: 4px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: rgba(110, 84, 255, 0.7);
+}
+

@@ -8,7 +8,7 @@ import type { Doc } from "@/convex/_generated/dataModel";
 interface GalaxyViewProps {
   projects: Array<Doc<"projects">>;
   isLoading: boolean;
-  onPlanetClick: (projectId: string) => void;
+  onPlanetClick: (projectId: string, screenPosition: { x: number; y: number }, project: Doc<"projects">, color: string) => void;
 }
 
 export const GalaxyView = memo(function GalaxyView({ projects, isLoading, onPlanetClick }: GalaxyViewProps) {

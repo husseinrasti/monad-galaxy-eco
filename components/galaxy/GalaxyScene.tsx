@@ -15,7 +15,7 @@ import type { Doc } from "@/convex/_generated/dataModel";
 
 interface GalaxySceneProps {
   projects: Array<Doc<"projects">>;
-  onPlanetClick: (projectId: string) => void;
+  onPlanetClick: (projectId: string, screenPosition: { x: number; y: number }, project: Doc<"projects">, color: string) => void;
 }
 
 const GalaxyScene = memo(function GalaxyScene({ projects, onPlanetClick }: GalaxySceneProps) {

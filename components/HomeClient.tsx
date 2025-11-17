@@ -5,6 +5,7 @@ import { useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import dynamic from "next/dynamic";
 import { CategoryFilter } from "@/components/navigation/CategoryFilter";
+import { ProjectDialog } from "@/components/galaxy/ProjectDialog";
 import type { Doc } from "@/convex/_generated/dataModel";
 
 // Dynamically import only GalaxyView with SSR disabled
@@ -23,6 +24,12 @@ export const HomeClient = () => {
   const hasLoadedOnce = useRef(false);
   const projects = useQuery(api.projects.listByCategories, { categories: selectedCategories });
 
+  // Dialog state
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const [selectedProject, setSelectedProject] = useState<Doc<"projects"> | null>(null);
+  const [planetScreenPosition, setPlanetScreenPosition] = useState<{ x: number; y: number } | null>(null);
+  const [planetColor, setPlanetColor] = useState<string>("#6E54FF");
+
   // Update lastValidProjects whenever we get a valid response
   useEffect(() => {
     if (projects && projects.length >= 0) {
@@ -30,8 +37,23 @@ export const HomeClient = () => {
     }
   }, [projects]);
 
-  const handlePlanetClick = useCallback((projectId: string) => {
-    window.open(`/project/${projectId}`, "_blank");
+  const handlePlanetClick = useCallback(
+    (projectId: string, screenPosition: { x: number; y: number }, project: Doc<"projects">, color: string) => {
+      setSelectedProject(project);
+      setPlanetScreenPosition(screenPosition);
+      setPlanetColor(color);
+      setDialogOpen(true);
+    },
+    []
+  );
+
+  const handleCloseDialog = useCallback(() => {
+    setDialogOpen(false);
+    // Clear state after animation completes
+    setTimeout(() => {
+      setSelectedProject(null);
+      setPlanetScreenPosition(null);
+    }, 500);
   }, []);
 
   const handleCategoriesChange = useCallback((categories: string[]) => {
@@ -57,6 +79,13 @@ export const HomeClient = () => {
         projects={displayProjects} 
         isLoading={isInitialLoading}
         onPlanetClick={handlePlanetClick} 
+      />
+      <ProjectDialog
+        project={selectedProject}
+        isOpen={dialogOpen}
+        onClose={handleCloseDialog}
+        planetScreenPosition={planetScreenPosition}
+        planetColor={planetColor}
       />
     </>
   );

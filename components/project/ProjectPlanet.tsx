@@ -230,6 +230,7 @@ export const ProjectPlanet = ({
             projectColor={color}
             isSignedIn={isSignedIn}
             boxSize={boxSize}
+            index={i}
           />
         );
       })}
@@ -246,6 +247,7 @@ interface TaskBoxProps {
   projectColor: string;
   isSignedIn: boolean;
   boxSize: number;
+  index: number;
 }
 
 const TaskBox = ({
@@ -257,14 +259,78 @@ const TaskBox = ({
   projectColor,
   isSignedIn,
   boxSize,
+  index,
 }: TaskBoxProps) => {
   const boxRef = useRef<THREE.Group>(null);
+  const particlesRef = useRef<Array<{ id: number; startTime: number }>>([]);
   const [hovered, setHovered] = useState(false);
   const [hasOpenedUrl, setHasOpenedUrl] = useState(false);
   const [showXp, setShowXp] = useState(false);
+  const [dropProgress, setDropProgress] = useState(0);
+  const [hasLanded, setHasLanded] = useState(false);
 
   // Load box texture
   const boxTexture = useLoader(THREE.TextureLoader, "/images/box.png");
+
+  // Calculate proper normal vector and offset position to prevent clipping
+  const normalVector = useMemo(() => position.clone().normalize(), [position]);
+  const surfacePosition = useMemo(() => {
+    // Ensure box sits exactly on surface with proper offset
+    return normalVector.clone().multiplyScalar(position.length());
+  }, [normalVector, position]);
+
+  // Drop-in animation on mount
+  useEffect(() => {
+    const startTime = Date.now();
+    const dropDuration = 800; // 800ms drop animation
+    const dropHeight = 0.5; // Start 0.5 units above surface
+
+    const animateDrop = () => {
+      const elapsed = Date.now() - startTime;
+      const progress = Math.min(elapsed / dropDuration, 1);
+
+      if (progress < 1) {
+        setDropProgress(progress);
+        requestAnimationFrame(animateDrop);
+      } else {
+        setDropProgress(1);
+        setHasLanded(true);
+      }
+    };
+
+    // Stagger the animation based on task index
+    const delay = index * 100 + Math.random() * 100;
+    const timeout = setTimeout(animateDrop, delay);
+
+    return () => clearTimeout(timeout);
+  }, [index]);
+
+  // Easing function for bounce effect
+  const easeOutBounce = (t: number): number => {
+    const n1 = 7.5625;
+    const d1 = 2.75;
+
+    if (t < 1 / d1) {
+      return n1 * t * t;
+    } else if (t < 2 / d1) {
+      return n1 * (t -= 1.5 / d1) * t + 0.75;
+    } else if (t < 2.5 / d1) {
+      return n1 * (t -= 2.25 / d1) * t + 0.9375;
+    } else {
+      return n1 * (t -= 2.625 / d1) * t + 0.984375;
+    }
+  };
+
+  // Calculate current position with drop animation
+  const currentPosition = useMemo(() => {
+    if (dropProgress >= 1) return surfacePosition;
+
+    const dropHeight = 0.5;
+    const bounceProgress = easeOutBounce(dropProgress);
+    const offset = dropHeight * (1 - bounceProgress);
+
+    return surfacePosition.clone().add(normalVector.clone().multiplyScalar(offset));
+  }, [dropProgress, surfacePosition, normalVector]);
 
   const handleClick = () => {
     // If not signed in: just open link
@@ -289,7 +355,18 @@ const TaskBox = ({
     // Second click: reveal XP and complete task
     if (hasOpenedUrl) {
       setShowXp(true);
-      setTimeout(() => setShowXp(false), 2000);
+      // Create particle burst
+      const particleCount = 8;
+      for (let i = 0; i < particleCount; i++) {
+        particlesRef.current.push({
+          id: Date.now() + i,
+          startTime: Date.now(),
+        });
+      }
+      setTimeout(() => {
+        setShowXp(false);
+        particlesRef.current = [];
+      }, 2000);
       onClick(); // Triggers the backend mutation
     }
   };
@@ -317,7 +394,7 @@ const TaskBox = ({
   const computedTint = computeTint();
 
   return (
-    <group position={position.toArray() as [number, number, number]}>
+    <group position={currentPosition.toArray() as [number, number, number]}>
       <Billboard
         follow={true}
         lockX={false}
@@ -331,7 +408,7 @@ const TaskBox = ({
           onPointerOut={handlePointerOut}
           scale={hovered ? 1.15 : 1}
         >
-          {/* Box Sprite with Texture */}
+          {/* Box Sprite with Texture - only tinted, no aura */}
           <mesh>
             <planeGeometry args={[boxSize, boxSize]} />
             <meshBasicMaterial
@@ -342,23 +419,104 @@ const TaskBox = ({
             />
           </mesh>
 
-        {/* XP Animation */}
-        {(showXp || isCompleting) && (
-          <Html center distanceFactor={5}>
-            <div
-              className="xp-float font-bold text-lg pointer-events-none"
-              style={{
-                color: colorMap[task.boxType],
-                textShadow: `0 0 10px ${colorMap[task.boxType]}`,
-              }}
-            >
-              +{task.xpValue} XP
-            </div>
-          </Html>
-        )}
-
+          {/* XP Particles floating toward top-right */}
+          {(showXp || isCompleting) && (
+            <>
+              <XPParticles
+                particles={particlesRef.current}
+                color={colorMap[task.boxType]}
+                xpValue={task.xpValue}
+              />
+            </>
+          )}
         </group>
       </Billboard>
     </group>
+  );
+};
+
+// XP Particle System Component
+interface XPParticlesProps {
+  particles: Array<{ id: number; startTime: number }>;
+  color: string;
+  xpValue: number;
+}
+
+const XPParticles = ({ particles, color, xpValue }: XPParticlesProps) => {
+  const [, setFrame] = useState(0);
+
+  useFrame(() => {
+    setFrame((f) => f + 1); // Force re-render for smooth animation
+  });
+
+  const now = Date.now();
+
+  return (
+    <>
+      {particles.map((particle, index) => {
+        const elapsed = now - particle.startTime;
+        const duration = 1500; // 1.5 seconds
+        const progress = Math.min(elapsed / duration, 1);
+
+        if (progress >= 1) return null;
+
+        // Calculate particle position - move toward top-right
+        const xOffset = progress * 1.5; // Move right
+        const yOffset = progress * 2.0; // Move up (more than right)
+        const zOffset = progress * 0.3; // Slight forward movement
+
+        // Spread particles in a slight cone
+        const spread = 0.2;
+        const angle = (index / particles.length) * Math.PI * 2;
+        const spreadX = Math.cos(angle) * spread * (1 - progress);
+        const spreadY = Math.sin(angle) * spread * (1 - progress);
+
+        // Fade out as they move
+        const opacity = 1 - progress;
+        const scale = 0.05 * (1 + progress * 0.5);
+
+        return (
+          <group
+            key={particle.id}
+            position={[xOffset + spreadX, yOffset + spreadY, zOffset]}
+          >
+            {/* Glowing particle sphere */}
+            <mesh>
+              <sphereGeometry args={[scale, 8, 8]} />
+              <meshBasicMaterial
+                color={color}
+                transparent
+                opacity={opacity}
+                depthWrite={false}
+              />
+            </mesh>
+            {/* Particle glow */}
+            <mesh>
+              <sphereGeometry args={[scale * 1.5, 8, 8]} />
+              <meshBasicMaterial
+                color={color}
+                transparent
+                opacity={opacity * 0.3}
+                depthWrite={false}
+              />
+            </mesh>
+          </group>
+        );
+      })}
+
+      {/* Main XP text that stays briefly then fades */}
+      <Html center distanceFactor={5}>
+        <div
+          className="font-bold text-lg pointer-events-none transition-opacity duration-500"
+          style={{
+            color: color,
+            textShadow: `0 0 10px ${color}`,
+            opacity: particles.length > 0 ? 1 : 0,
+          }}
+        >
+          +{xpValue} XP
+        </div>
+      </Html>
+    </>
   );
 };

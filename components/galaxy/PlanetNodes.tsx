@@ -46,6 +46,7 @@ export const PlanetNodes = memo(({ projects, onPlanetClick }: PlanetNodesProps) 
         angle: number;
         color: string;
         logo: string | undefined;
+        planetSize: 1 | 2 | 3;
       }>;
     }> = [];
 
@@ -65,6 +66,7 @@ export const PlanetNodes = memo(({ projects, onPlanetClick }: PlanetNodesProps) 
           angle,
           color,
           logo: project.logo,
+          planetSize: project.planetSize || 2,
         });
       }
 
@@ -82,7 +84,7 @@ export const PlanetNodes = memo(({ projects, onPlanetClick }: PlanetNodesProps) 
     <group>
       {rings.map((ring, ringIndex) => (
         <OrbitRing key={`ring-${ringIndex}`} rotationSpeed={ring.config.speed} ringIndex={ringIndex}>
-          {ring.planets.map(({ project, angle, color, logo }) => {
+          {ring.planets.map(({ project, angle, color, logo, planetSize }) => {
             const position: [number, number, number] = [
               Math.cos(angle) * ring.config.radius,
               0,
@@ -98,6 +100,7 @@ export const PlanetNodes = memo(({ projects, onPlanetClick }: PlanetNodesProps) 
                 name={project.name}
                 category={project.category}
                 onClick={() => onPlanetClick(project._id)}
+                planetSize={planetSize}
               />
             );
           })}

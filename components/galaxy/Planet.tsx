@@ -13,6 +13,7 @@ interface PlanetProps {
   name: string;
   category: string[];
   onClick: () => void;
+  planetSize?: 1 | 2 | 3;
 }
 
 export const Planet = ({
@@ -22,6 +23,7 @@ export const Planet = ({
   name,
   category,
   onClick,
+  planetSize = 1,
 }: PlanetProps) => {
   const groupRef = useRef<THREE.Group>(null);
   const [hovered, setHovered] = useState(false);
@@ -61,7 +63,21 @@ export const Planet = ({
     document.body.style.cursor = "default";
   };
 
-  const scale = hovered ? 1.3 : 1;
+  // Calculate base scale based on planetSize
+  const sizeScale = useMemo(() => {
+    switch (planetSize) {
+      case 1:
+        return 1.0; // Small (default)
+      case 2:
+        return 1.25; // Medium
+      case 3:
+        return 1.4; // Large
+      default:
+        return 1.0;
+    }
+  }, [planetSize]);
+
+  const scale = hovered ? sizeScale * 1.3 : sizeScale;
 
   return (
     // @ts-expect-error - React Three Fiber types

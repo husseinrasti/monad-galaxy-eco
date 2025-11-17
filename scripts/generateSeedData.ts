@@ -31,6 +31,7 @@ interface SeedProject {
   website: string;
   tags: string;
   color: string;
+  planetSize: 1 | 2 | 3;
   tasks: Task[];
 }
 
@@ -67,6 +68,13 @@ const getRandomBoxType = (): "blue" | "purple" | "gold" => {
   if (rand < 0.5) return "blue"; // 50% chance
   if (rand < 0.85) return "purple"; // 35% chance
   return "gold"; // 15% chance
+};
+
+const getRandomPlanetSize = (): 1 | 2 | 3 => {
+  const rand = Math.random();
+  if (rand < 0.4) return 1; // 40% small
+  if (rand < 0.8) return 2; // 40% medium
+  return 3; // 20% large
 };
 
 const generateTasks = (project: EcosystemProject): Task[] => {
@@ -140,6 +148,7 @@ const main = () => {
     website: project.website,
     tags: project.tags,
     color: generateColor(project.name),
+    planetSize: getRandomPlanetSize(),
     tasks: generateTasks(project),
   }));
 

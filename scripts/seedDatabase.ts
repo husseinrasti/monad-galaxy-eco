@@ -19,6 +19,7 @@ interface SeedProject {
   website: string;
   tags: string;
   color: string;
+  planetSize: 1 | 2 | 3;
   tasks: Array<{
     id: string;
     label: string;

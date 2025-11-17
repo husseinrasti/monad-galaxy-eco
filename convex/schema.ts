@@ -11,6 +11,7 @@ export default defineSchema({
     twitter: v.string(),
     tags: v.string(),
     color: v.string(),
+    planetSize: v.union(v.literal(1), v.literal(2), v.literal(3)),
     tasks: v.array(
       v.object({
         id: v.string(),

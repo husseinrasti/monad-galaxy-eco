@@ -15,6 +15,7 @@ export const list = query({
       twitter: v.string(),
       tags: v.string(),
       color: v.string(),
+      planetSize: v.union(v.literal(1), v.literal(2), v.literal(3)),
       tasks: v.array(
         v.object({
           id: v.string(),
@@ -46,6 +47,7 @@ export const getById = query({
       twitter: v.string(),
       tags: v.string(),
       color: v.string(),
+      planetSize: v.union(v.literal(1), v.literal(2), v.literal(3)),
       tasks: v.array(
         v.object({
           id: v.string(),
@@ -78,6 +80,7 @@ export const listByCategory = query({
       twitter: v.string(),
       tags: v.string(),
       color: v.string(),
+      planetSize: v.union(v.literal(1), v.literal(2), v.literal(3)),
       tasks: v.array(
         v.object({
           id: v.string(),
@@ -120,6 +123,7 @@ export const listByCategories = query({
       twitter: v.string(),
       tags: v.string(),
       color: v.string(),
+      planetSize: v.union(v.literal(1), v.literal(2), v.literal(3)),
       tasks: v.array(
         v.object({
           id: v.string(),
@@ -166,6 +170,7 @@ export const create = mutation({
     twitter: v.string(),
     tags: v.string(),
     color: v.string(),
+    planetSize: v.union(v.literal(1), v.literal(2), v.literal(3)),
     tasks: v.array(
       v.object({
         id: v.string(),
@@ -187,6 +192,7 @@ export const create = mutation({
       twitter: args.twitter,
       tags: args.tags,
       color: args.color,
+      planetSize: args.planetSize,
       tasks: args.tasks,
     });
     return projectId;

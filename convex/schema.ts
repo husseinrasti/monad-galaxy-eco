@@ -10,6 +10,15 @@ export default defineSchema({
     website: v.string(),
     twitter: v.string(),
     tags: v.string(),
+    live: v.boolean(),
+    addresses: v.array(
+      v.object({
+        name: v.string(),
+        address: v.string(),
+      })
+    ),
+    github: v.string(),
+    docs: v.string(),
     color: v.string(),
     planetSize: v.union(v.literal(1), v.literal(2), v.literal(3)),
     tasks: v.array(
@@ -18,7 +27,7 @@ export default defineSchema({
         label: v.string(),
         url: v.string(),
         boxType: v.union(v.literal("blue"), v.literal("purple"), v.literal("gold")),
-        xpValue: v.number(),
+        xp: v.number(),
       })
     ),
   }).index("by_name", ["name"]),

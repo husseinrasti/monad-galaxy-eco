@@ -20,9 +20,13 @@ const GalaxyView = dynamic(
 
 export const HomeClient = () => {
   const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
+  const [isLiveSelected, setIsLiveSelected] = useState(false);
   const [lastValidProjects, setLastValidProjects] = useState<Array<Doc<"projects">>>([]);
   const hasLoadedOnce = useRef(false);
-  const projects = useQuery(api.projects.listByCategories, { categories: selectedCategories });
+  const projects = useQuery(api.projects.listByCategories, { 
+    categories: selectedCategories,
+    live: isLiveSelected
+  });
 
   // Dialog state
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -74,6 +78,8 @@ export const HomeClient = () => {
       <CategoryFilter
         selectedCategories={selectedCategories}
         onCategoriesChange={handleCategoriesChange}
+        isLiveSelected={isLiveSelected}
+        onLiveToggle={setIsLiveSelected}
       />
       <GalaxyView 
         projects={displayProjects} 

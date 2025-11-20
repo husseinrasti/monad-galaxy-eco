@@ -8,11 +8,15 @@ import { Check } from "lucide-react";
 interface CategoryFilterProps {
   selectedCategories: string[];
   onCategoriesChange: (categories: string[]) => void;
+  isLiveSelected: boolean;
+  onLiveToggle: (isLive: boolean) => void;
 }
 
 export const CategoryFilter = ({
   selectedCategories,
   onCategoriesChange,
+  isLiveSelected,
+  onLiveToggle,
 }: CategoryFilterProps) => {
   const categories = useQuery(api.categories.list);
 
@@ -31,10 +35,24 @@ export const CategoryFilter = ({
   return (
     <div className="fixed top-16 left-0 right-0 z-40 bg-monad-black/90 backdrop-blur-md border-b border-monad-purple/20">
       <div className="container mx-auto px-3 sm:px-4 py-3 sm:py-4">
-        {/* Title - hidden on mobile for space */}
-        <h3 className="hidden sm:block text-sm font-semibold text-monad-purple mb-3">
-          Categories
-        </h3>
+        {/* Header with Title and Toggle */}
+        <div className="flex items-center gap-6 mb-3">
+          <h3 className="hidden sm:block text-sm font-semibold text-monad-purple">
+            Categories
+          </h3>
+          
+          <button
+            onClick={() => onLiveToggle(!isLiveSelected)}
+            className="flex items-center gap-2 group cursor-pointer"
+          >
+            <div className={`w-5 h-5 rounded-md flex items-center justify-center border transition-all duration-300 ${isLiveSelected ? 'bg-monad-purple border-monad-purple' : 'bg-monad-black/40 border-monad-purple/30 group-hover:border-monad-purple/50'}`}>
+              <Check className={`w-3.5 h-3.5 text-white transition-opacity duration-200 ${isLiveSelected ? 'opacity-100' : 'opacity-0'}`} strokeWidth={4} />
+            </div>
+            <span className={`text-xs sm:text-sm font-medium transition-colors ${isLiveSelected ? 'text-white' : 'text-monad-light/70 group-hover:text-monad-light'}`}>
+              Live on Mainnet
+            </span>
+          </button>
+        </div>
         
         {/* Horizontal scrollable pill container */}
         <div className="relative">

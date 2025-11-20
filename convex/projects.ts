@@ -143,7 +143,10 @@ export const listByCategory = query({
 });
 
 export const listByCategories = query({
-  args: { categories: v.array(v.string()) },
+  args: { 
+    categories: v.array(v.string()),
+    live: v.optional(v.boolean()),
+  },
   returns: v.array(
     v.object({
       _id: v.id("projects"),
@@ -178,11 +181,16 @@ export const listByCategories = query({
     })
   ),
   handler: async (ctx, args) => {
-    const allProjects = await ctx.db.query("projects").collect();
+    let projects = await ctx.db.query("projects").collect();
+
+    // Filter by live status if toggle is active
+    if (args.live) {
+      projects = projects.filter(p => p.live === true);
+    }
     
-    // If no categories selected, return all projects
+    // If no categories selected, return the potentially live-filtered projects
     if (args.categories.length === 0) {
-      return allProjects;
+      return projects;
     }
     
     // Normalize selected categories to slugs
@@ -191,7 +199,7 @@ export const listByCategories = query({
     );
     
     // Filter projects that have ANY of the selected categories
-    const filteredProjects = allProjects.filter((project) => {
+    const filteredProjects = projects.filter((project) => {
       return project.category.some((cat) => {
         const catSlug = cat.toLowerCase().replace(/\s+/g, "-");
         return normalizedCategories.includes(catSlug);

@@ -21,6 +21,7 @@ export default defineSchema({
     docs: v.string(),
     color: v.string(),
     planetSize: v.union(v.literal(1), v.literal(2), v.literal(3)),
+    order: v.number(),
     tasks: v.array(
       v.object({
         id: v.string(),
@@ -30,7 +31,8 @@ export default defineSchema({
         xp: v.number(),
       })
     ),
-  }).index("by_name", ["name"]),
+  }).index("by_name", ["name"])
+    .index("by_order", ["order"]),
 
   categories: defineTable({
     name: v.string(),

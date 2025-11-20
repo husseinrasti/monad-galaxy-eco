@@ -24,6 +24,7 @@ interface SeedProject {
   docs: string;
   color: string;
   planetSize: 1 | 2 | 3;
+  order: number;
   tasks: Array<{
     id: string;
     label: string;

@@ -41,6 +41,7 @@ interface SeedProject {
   docs: string;
   color: string;
   planetSize: 1 | 2 | 3;
+  order: number;
   tasks: Task[];
 }
 
@@ -147,6 +148,7 @@ const main = () => {
       docs: project.docs || "",
       color: generateColor(project.name),
       planetSize: getRandomPlanetSize(),
+      order: Math.floor(Math.random() * 5) + 1,
       tasks: generateTasks(project),
     };
   });

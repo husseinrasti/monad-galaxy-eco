@@ -25,6 +25,7 @@ export const list = query({
       docs: v.string(),
       color: v.string(),
       planetSize: v.union(v.literal(1), v.literal(2), v.literal(3)),
+      order: v.number(),
       tasks: v.array(
         v.object({
           id: v.string(),
@@ -37,7 +38,7 @@ export const list = query({
     })
   ),
   handler: async (ctx) => {
-    const projects = await ctx.db.query("projects").collect();
+    const projects = await ctx.db.query("projects").withIndex("by_order").collect();
     return projects;
   },
 });
@@ -66,6 +67,7 @@ export const getById = query({
       docs: v.string(),
       color: v.string(),
       planetSize: v.union(v.literal(1), v.literal(2), v.literal(3)),
+      order: v.number(),
       tasks: v.array(
         v.object({
           id: v.string(),
@@ -108,6 +110,7 @@ export const listByCategory = query({
       docs: v.string(),
       color: v.string(),
       planetSize: v.union(v.literal(1), v.literal(2), v.literal(3)),
+      order: v.number(),
       tasks: v.array(
         v.object({
           id: v.string(),
@@ -120,7 +123,7 @@ export const listByCategory = query({
     })
   ),
   handler: async (ctx, args) => {
-    const allProjects = await ctx.db.query("projects").collect();
+    const allProjects = await ctx.db.query("projects").withIndex("by_order").collect();
     
     if (args.categories.length === 0) {
       return allProjects;
@@ -169,6 +172,7 @@ export const listByCategories = query({
       docs: v.string(),
       color: v.string(),
       planetSize: v.union(v.literal(1), v.literal(2), v.literal(3)),
+      order: v.number(),
       tasks: v.array(
         v.object({
           id: v.string(),
@@ -181,7 +185,7 @@ export const listByCategories = query({
     })
   ),
   handler: async (ctx, args) => {
-    let projects = await ctx.db.query("projects").collect();
+    let projects = await ctx.db.query("projects").withIndex("by_order").collect();
 
     // Filter by live status if toggle is active
     if (args.live) {
@@ -230,6 +234,7 @@ export const create = mutation({
     docs: v.string(),
     color: v.string(),
     planetSize: v.union(v.literal(1), v.literal(2), v.literal(3)),
+    order: v.number(),
     tasks: v.array(
       v.object({
         id: v.string(),
@@ -256,6 +261,7 @@ export const create = mutation({
       docs: args.docs,
       color: args.color,
       planetSize: args.planetSize,
+      order: args.order,
       tasks: args.tasks,
     });
     return projectId;

@@ -14,6 +14,15 @@ export const list = query({
       website: v.string(),
       twitter: v.string(),
       tags: v.string(),
+      live: v.boolean(),
+      addresses: v.array(
+        v.object({
+          name: v.string(),
+          address: v.string(),
+        })
+      ),
+      github: v.string(),
+      docs: v.string(),
       color: v.string(),
       planetSize: v.union(v.literal(1), v.literal(2), v.literal(3)),
       tasks: v.array(
@@ -22,7 +31,7 @@ export const list = query({
           label: v.string(),
           url: v.string(),
           boxType: v.union(v.literal("blue"), v.literal("purple"), v.literal("gold")),
-          xpValue: v.number(),
+          xp: v.number(),
         })
       ),
     })
@@ -46,6 +55,15 @@ export const getById = query({
       website: v.string(),
       twitter: v.string(),
       tags: v.string(),
+      live: v.boolean(),
+      addresses: v.array(
+        v.object({
+          name: v.string(),
+          address: v.string(),
+        })
+      ),
+      github: v.string(),
+      docs: v.string(),
       color: v.string(),
       planetSize: v.union(v.literal(1), v.literal(2), v.literal(3)),
       tasks: v.array(
@@ -54,7 +72,7 @@ export const getById = query({
           label: v.string(),
           url: v.string(),
           boxType: v.union(v.literal("blue"), v.literal("purple"), v.literal("gold")),
-          xpValue: v.number(),
+          xp: v.number(),
         })
       ),
     }),
@@ -67,7 +85,7 @@ export const getById = query({
 });
 
 export const listByCategory = query({
-  args: { category: v.string() },
+  args: { categories: v.array(v.string()) },
   returns: v.array(
     v.object({
       _id: v.id("projects"),
@@ -79,6 +97,15 @@ export const listByCategory = query({
       website: v.string(),
       twitter: v.string(),
       tags: v.string(),
+      live: v.boolean(),
+      addresses: v.array(
+        v.object({
+          name: v.string(),
+          address: v.string(),
+        })
+      ),
+      github: v.string(),
+      docs: v.string(),
       color: v.string(),
       planetSize: v.union(v.literal(1), v.literal(2), v.literal(3)),
       tasks: v.array(
@@ -87,7 +114,7 @@ export const listByCategory = query({
           label: v.string(),
           url: v.string(),
           boxType: v.union(v.literal("blue"), v.literal("purple"), v.literal("gold")),
-          xpValue: v.number(),
+          xp: v.number(),
         })
       ),
     })
@@ -95,14 +122,20 @@ export const listByCategory = query({
   handler: async (ctx, args) => {
     const allProjects = await ctx.db.query("projects").collect();
     
-    if (args.category === "all") {
+    if (args.categories.length === 0) {
       return allProjects;
     }
     
+    // Normalize selected categories to slugs
+    const normalizedCategories = args.categories.map(cat => 
+      cat.toLowerCase().replace(/\s+/g, "-")
+    );
+    
     const filteredProjects = allProjects.filter((project) => {
-      return project.category.some((cat) => 
-        cat.toLowerCase().replace(/\s+/g, "-") === args.category.toLowerCase()
-      );
+      return project.category.some((cat) => {
+        const catSlug = cat.toLowerCase().replace(/\s+/g, "-");
+        return normalizedCategories.includes(catSlug);
+      });
     });
     
     return filteredProjects;
@@ -122,6 +155,15 @@ export const listByCategories = query({
       website: v.string(),
       twitter: v.string(),
       tags: v.string(),
+      live: v.boolean(),
+      addresses: v.array(
+        v.object({
+          name: v.string(),
+          address: v.string(),
+        })
+      ),
+      github: v.string(),
+      docs: v.string(),
       color: v.string(),
       planetSize: v.union(v.literal(1), v.literal(2), v.literal(3)),
       tasks: v.array(
@@ -130,7 +172,7 @@ export const listByCategories = query({
           label: v.string(),
           url: v.string(),
           boxType: v.union(v.literal("blue"), v.literal("purple"), v.literal("gold")),
-          xpValue: v.number(),
+          xp: v.number(),
         })
       ),
     })
@@ -169,6 +211,15 @@ export const create = mutation({
     website: v.string(),
     twitter: v.string(),
     tags: v.string(),
+    live: v.boolean(),
+    addresses: v.array(
+      v.object({
+        name: v.string(),
+        address: v.string(),
+      })
+    ),
+    github: v.string(),
+    docs: v.string(),
     color: v.string(),
     planetSize: v.union(v.literal(1), v.literal(2), v.literal(3)),
     tasks: v.array(
@@ -177,7 +228,7 @@ export const create = mutation({
         label: v.string(),
         url: v.string(),
         boxType: v.union(v.literal("blue"), v.literal("purple"), v.literal("gold")),
-        xpValue: v.number(),
+        xp: v.number(),
       })
     ),
   },
@@ -191,6 +242,10 @@ export const create = mutation({
       website: args.website,
       twitter: args.twitter,
       tags: args.tags,
+      live: args.live,
+      addresses: args.addresses,
+      github: args.github,
+      docs: args.docs,
       color: args.color,
       planetSize: args.planetSize,
       tasks: args.tasks,
@@ -198,4 +253,3 @@ export const create = mutation({
     return projectId;
   },
 });
-

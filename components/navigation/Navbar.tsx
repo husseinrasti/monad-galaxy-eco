@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { UserButton, SignInButton, useUser } from "@clerk/nextjs";
 import { Button } from "@/components/ui/button";
 import { useQuery } from "convex/react";
@@ -19,9 +20,19 @@ export const Navbar = () => {
       <div className="container mx-auto px-3 sm:px-4 h-16 flex items-center justify-between">
         <Link
           href="/"
-          className="text-base sm:text-xl font-heading font-bold text-monad-purple hover:text-monad-purple/80 transition-colors truncate"
+          className="flex items-center gap-2 sm:gap-3 hover:opacity-80 transition-opacity"
         >
-          Monad Galaxy
+          <Image
+            src="/images/logo.png"
+            alt="Monad Galaxy Logo"
+            width={32}
+            height={32}
+            className="w-8 h-8 sm:w-10 sm:h-10"
+            priority
+          />
+          <span className="text-base sm:text-xl font-heading font-bold text-monad-purple truncate">
+            Monad Galaxy
+          </span>
         </Link>
 
         <div className="flex items-center gap-2 sm:gap-4 md:gap-6">

@@ -3,15 +3,20 @@
 
 import * as fs from "fs";
 import * as path from "path";
+import * as crypto from "crypto";
 
 interface EcosystemProject {
   name: string;
   description: string;
   category: string[];
   logo: string;
-  twitter: string;
-  website: string;
+  twitter?: string;
+  website?: string;
   tags: string;
+  live?: boolean;
+  addresses?: { name: string; address: string }[];
+  github?: string;
+  docs?: string;
 }
 
 interface Task {
@@ -19,7 +24,7 @@ interface Task {
   label: string;
   url: string;
   boxType: "blue" | "purple" | "gold";
-  xpValue: number;
+  xp: number;
 }
 
 interface SeedProject {
@@ -27,9 +32,13 @@ interface SeedProject {
   description: string;
   category: string[];
   logo: string;
-  twitter: string;
   website: string;
+  twitter: string;
   tags: string;
+  live: boolean;
+  addresses: { name: string; address: string }[];
+  github: string;
+  docs: string;
   color: string;
   planetSize: 1 | 2 | 3;
   tasks: Task[];
@@ -56,18 +65,10 @@ const generateColor = (name: string): string => {
   return colors[Math.abs(hash) % colors.length];
 };
 
-const boxTypes: Array<"blue" | "purple" | "gold"> = ["blue", "purple", "gold"];
 const xpValueMap = {
-  blue: 10,
-  purple: 25,
-  gold: 50,
-};
-
-const getRandomBoxType = (): "blue" | "purple" | "gold" => {
-  const rand = Math.random();
-  if (rand < 0.5) return "blue"; // 50% chance
-  if (rand < 0.85) return "purple"; // 35% chance
-  return "gold"; // 15% chance
+  blue: 3,
+  purple: 6,
+  gold: 12,
 };
 
 const getRandomPlanetSize = (): 1 | 2 | 3 => {
@@ -80,51 +81,35 @@ const getRandomPlanetSize = (): 1 | 2 | 3 => {
 const generateTasks = (project: EcosystemProject): Task[] => {
   const tasks: Task[] = [];
 
-  // Task 1: Follow on Twitter (if available)
-  if (project.twitter) {
-    const boxType = getRandomBoxType();
+  const addTask = (label: string, url: string, possibleBoxTypes: ("blue" | "purple" | "gold")[]) => {
+    const boxType = possibleBoxTypes[Math.floor(Math.random() * possibleBoxTypes.length)];
     tasks.push({
-      id: `${project.name.toLowerCase().replace(/\s+/g, "-")}-twitter`,
-      label: `Follow ${project.name} on Twitter`,
-      url: project.twitter,
+      id: crypto.randomUUID(),
+      label,
+      url,
       boxType,
-      xpValue: xpValueMap[boxType],
+      xp: xpValueMap[boxType],
     });
+  };
+
+  // Rule 1: twitter
+  if (project.twitter && project.twitter.trim() !== "") {
+    addTask("Visit Twitter", project.twitter, ["gold", "purple"]);
   }
 
-  // Task 2: Visit website (if available)
-  if (project.website) {
-    const boxType = getRandomBoxType();
-    tasks.push({
-      id: `${project.name.toLowerCase().replace(/\s+/g, "-")}-website`,
-      label: `Visit ${project.name} Website`,
-      url: project.website,
-      boxType,
-      xpValue: xpValueMap[boxType],
-    });
+  // Rule 2: website
+  if (project.website && project.website.trim() !== "") {
+    addTask("Visit Website", project.website, ["gold", "blue"]);
   }
 
-  // Task 3: Explore project (always add at least one task)
-  if (tasks.length === 0) {
-    const boxType = getRandomBoxType();
-    // If no twitter or website, use twitter or a default
-    tasks.push({
-      id: `${project.name.toLowerCase().replace(/\s+/g, "-")}-explore`,
-      label: `Learn about ${project.name}`,
-      url: project.twitter || "https://monad.xyz",
-      boxType,
-      xpValue: xpValueMap[boxType],
-    });
-  } else {
-    const boxType = getRandomBoxType();
-    // Add exploration task
-    tasks.push({
-      id: `${project.name.toLowerCase().replace(/\s+/g, "-")}-explore`,
-      label: `Explore ${project.name} Ecosystem`,
-      url: project.website || project.twitter || "https://monad.xyz",
-      boxType,
-      xpValue: xpValueMap[boxType],
-    });
+  // Rule 3: github
+  if (project.github && project.github.trim() !== "") {
+    addTask("Visit GitHub", project.github, ["purple", "blue"]);
+  }
+
+  // Rule 4: docs
+  if (project.docs && project.docs.trim() !== "") {
+    addTask("Read Docs", project.docs, ["gold", "purple", "blue"]);
   }
 
   return tasks;
@@ -133,24 +118,38 @@ const generateTasks = (project: EcosystemProject): Task[] => {
 const main = () => {
   // Read the ecosystem JSON
   const ecosystemPath = path.join(process.cwd(), "monad_ecosystem.json");
+  if (!fs.existsSync(ecosystemPath)) {
+    console.error(`❌ Error: monad_ecosystem.json not found at ${ecosystemPath}`);
+    process.exit(1);
+  }
+  
   const rawData = fs.readFileSync(ecosystemPath, "utf-8");
   const ecosystemProjects: EcosystemProject[] = JSON.parse(rawData);
 
   console.log(`📊 Processing ${ecosystemProjects.length} projects...`);
 
   // Generate seed data
-  const seedProjects: SeedProject[] = ecosystemProjects.map((project) => ({
-    name: project.name,
-    description: project.description,
-    category: project.category,
-    logo: project.logo,
-    twitter: project.twitter,
-    website: project.website,
-    tags: project.tags,
-    color: generateColor(project.name),
-    planetSize: getRandomPlanetSize(),
-    tasks: generateTasks(project),
-  }));
+  const seedProjects: SeedProject[] = ecosystemProjects.map((project) => {
+    // Normalize category names (trim, remove whitespace from ends)
+    const normalizedCategories = (project.category || []).map(c => c.trim());
+
+    return {
+      name: project.name,
+      description: project.description || "",
+      category: normalizedCategories,
+      logo: project.logo || "",
+      website: project.website || "",
+      twitter: project.twitter || "",
+      tags: project.tags || "",
+      live: project.live || false,
+      addresses: project.addresses || [],
+      github: project.github || "",
+      docs: project.docs || "",
+      color: generateColor(project.name),
+      planetSize: getRandomPlanetSize(),
+      tasks: generateTasks(project),
+    };
+  });
 
   // Write seed data to JSON file
   const outputPath = path.join(process.cwd(), "scripts", "seedData.json");
@@ -167,4 +166,3 @@ const main = () => {
 };
 
 main();
-

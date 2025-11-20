@@ -75,7 +75,9 @@ export const completeTask = mutation({
       throw new Error("Project not found");
     }
 
-    const taskXP = 10; // 10 XP per task
+    // Find the task definition to get XP value
+    const taskDef = project.tasks.find(t => t.id === args.taskId);
+    const taskXP = taskDef ? taskDef.xp : 0; // Default to 0 if task not found (shouldn't happen)
 
     if (existingProgress) {
       // Update existing progress

@@ -6,7 +6,7 @@ import { useParams } from "next/navigation";
 import { Navbar } from "@/components/navigation/Navbar";
 import { useUser } from "@clerk/nextjs";
 import { motion } from "framer-motion";
-import { Award, ExternalLink, Twitter } from "lucide-react";
+import { Award, Globe, X, GithubIcon, FileText, Copy, Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Id } from "@/convex/_generated/dataModel";
@@ -28,6 +28,7 @@ export default function ProjectPage() {
 
   const completeTaskMutation = useMutation(api.userProgress.completeTask);
   const [completingTaskId, setCompletingTaskId] = useState<string | null>(null);
+  const [copiedAddress, setCopiedAddress] = useState<string | null>(null);
 
   const handleTaskClick = async (taskId: string, url: string) => {
     // Mark as completed if user is signed in
@@ -43,6 +44,21 @@ export default function ProjectPage() {
         setCompletingTaskId(null);
       }
     }
+  };
+
+  const handleCopyAddress = async (address: string) => {
+    try {
+      await navigator.clipboard.writeText(address);
+      setCopiedAddress(address);
+      setTimeout(() => setCopiedAddress(null), 2000);
+    } catch (err) {
+      console.error("Failed to copy address:", err);
+    }
+  };
+
+  const shortenAddress = (address: string) => {
+    if (address.length <= 10) return address;
+    return `${address.slice(0, 6)}...${address.slice(-4)}`;
   };
 
   if (!project) {
@@ -94,9 +110,18 @@ export default function ProjectPage() {
               )}
 
               {/* Project Name */}
-              <CardTitle className="text-2xl sm:text-3xl font-heading text-monad-light mb-3">
-                {project.name}
-              </CardTitle>
+              <div className="flex flex-col gap-2 mb-3">
+                <CardTitle className="text-2xl sm:text-3xl font-heading text-monad-light">
+                  {project.name}
+                </CardTitle>
+                {/* Live Badge */}
+                {project.live && (
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-green-500/20 text-green-400 text-xs font-medium border border-green-500/30 w-fit">
+                    <span className="w-1.5 h-1.5 rounded-full bg-green-400 animate-pulse" />
+                    Live on Mainnet
+                  </span>
+                )}
+              </div>
 
               {/* Categories */}
               <div className="flex flex-wrap gap-2 mb-4">
@@ -111,19 +136,7 @@ export default function ProjectPage() {
               </div>
 
               {/* Links */}
-              <div className="flex gap-2 mb-4">
-                {project.twitter && (
-                  <Button variant="outline" size="sm" asChild>
-                    <a
-                      href={project.twitter}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      aria-label="Twitter"
-                    >
-                      <Twitter className="h-4 w-4" />
-                    </a>
-                  </Button>
-                )}
+              <div className="flex flex-wrap gap-2 mb-4">
                 {project.website && (
                   <Button variant="outline" size="sm" asChild>
                     <a
@@ -132,7 +145,43 @@ export default function ProjectPage() {
                       rel="noopener noreferrer"
                       aria-label="Website"
                     >
-                      <ExternalLink className="h-4 w-4" />
+                      <Globe className="h-4 w-4" />
+                    </a>
+                  </Button>
+                )}
+                {project.twitter && (
+                  <Button variant="outline" size="sm" asChild>
+                    <a
+                      href={project.twitter}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label="Twitter"
+                    >
+                      <X className="h-4 w-4" />
+                    </a>
+                  </Button>
+                )}
+                {project.github && (
+                  <Button variant="outline" size="sm" asChild>
+                    <a
+                      href={project.github}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label="GitHub"
+                    >
+                      <GithubIcon className="h-4 w-4" />
+                    </a>
+                  </Button>
+                )}
+                {project.docs && (
+                  <Button variant="outline" size="sm" asChild>
+                    <a
+                      href={project.docs}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label="Documentation"
+                    >
+                      <FileText className="h-4 w-4" />
                     </a>
                   </Button>
                 )}
@@ -184,6 +233,47 @@ export default function ProjectPage() {
               </CardContent>
             )}
           </Card>
+
+          {/* Contract Addresses Section */}
+          {project.addresses && project.addresses.length > 0 && (
+            <Card className="border-monad-purple/30">
+              <CardHeader>
+                <CardTitle className="text-lg font-heading text-monad-light">
+                  Contract Addresses
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-2">
+                {project.addresses.map((addr, index) => (
+                  <div
+                    key={index}
+                    className="flex items-center justify-between p-2 sm:p-3 rounded-lg bg-monad-dark/50 border border-monad-purple/20 hover:border-monad-purple/40 transition-colors"
+                  >
+                    <div className="flex-1 min-w-0 mr-2">
+                      <p className="text-monad-light text-xs sm:text-sm font-medium mb-1">
+                        {addr.name}
+                      </p>
+                      <p className="text-monad-light/60 text-xs font-mono truncate">
+                        {shortenAddress(addr.address)}
+                      </p>
+                    </div>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => handleCopyAddress(addr.address)}
+                      className="flex-shrink-0"
+                      aria-label={`Copy ${addr.name} address`}
+                    >
+                      {copiedAddress === addr.address ? (
+                        <Check className="h-4 w-4 text-green-400" />
+                      ) : (
+                        <Copy className="h-4 w-4" />
+                      )}
+                    </Button>
+                  </div>
+                ))}
+              </CardContent>
+            </Card>
+          )}
 
           {/* Sign-in prompt if not authenticated */}
           {!isSignedIn && project.tasks.length > 0 && (
@@ -244,7 +334,10 @@ export default function ProjectPage() {
                 <ProjectPlanet
                   color={project.color}
                   logo={project.logo}
-                  tasks={project.tasks}
+                  tasks={project.tasks.map(task => ({
+                    ...task,
+                    xpValue: task.xp
+                  }))}
                   completedTasks={completedTasks}
                   onTaskClick={handleTaskClick}
                   completingTaskId={completingTaskId}

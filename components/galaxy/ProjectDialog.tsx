@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { X, ExternalLink, Twitter, Globe } from "lucide-react";
+import { X, ExternalLink, Globe } from "lucide-react";
 import type { Doc } from "@/convex/_generated/dataModel";
 
 interface ProjectDialogProps {
@@ -216,7 +216,7 @@ export const ProjectDialog = ({
                             className="p-2 rounded-full bg-monad-purple/20 hover:bg-monad-purple/40 border border-monad-purple/30 hover:border-monad-purple/50 transition-all"
                             aria-label="Visit Twitter"
                           >
-                            <Twitter className="w-4 h-4 text-monad-light" />
+                            <X className="w-4 h-4 text-monad-light" />
                           </a>
                         )}
                       </motion.div>

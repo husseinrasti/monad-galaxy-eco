@@ -18,6 +18,10 @@ interface SeedProject {
   twitter: string;
   website: string;
   tags: string;
+  live: boolean;
+  addresses: { name: string; address: string }[];
+  github: string;
+  docs: string;
   color: string;
   planetSize: 1 | 2 | 3;
   tasks: Array<{
@@ -25,7 +29,7 @@ interface SeedProject {
     label: string;
     url: string;
     boxType: "blue" | "purple" | "gold";
-    xpValue: number;
+    xp: number;
   }>;
 }
 

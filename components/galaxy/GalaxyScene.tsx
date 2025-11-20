@@ -1,7 +1,7 @@
 // @ts-nocheck
 "use client";
 
-import { memo, useEffect, useState } from "react";
+import { memo, useEffect, useState, useMemo } from "react";
 import { Canvas } from "@react-three/fiber";
 import { Stars } from "@react-three/drei";
 import { EffectComposer, Bloom } from "@react-three/postprocessing";
@@ -12,6 +12,7 @@ import { SpiralGalaxy } from "./SpiralGalaxy";
 import { PlanetNodes } from "./PlanetNodes";
 import { EnhancedCameraControls } from "./EnhancedCameraControls";
 import type { Doc } from "@/convex/_generated/dataModel";
+import { calculateOrbits } from "@/lib/galaxyUtils";
 
 interface GalaxySceneProps {
   projects: Array<Doc<"projects">>;
@@ -30,8 +31,17 @@ const GalaxyScene = memo(function GalaxyScene({ projects, onPlanetClick }: Galax
     return () => window.removeEventListener('resize', checkMobile);
   }, []);
 
-  // Adjust camera position for mobile - further back to see more of the galaxy
-  const cameraPosition: [number, number, number] = isMobile ? [0, 8, 22] : [0, 5, 15];
+  // Calculate dynamic orbits and max radius
+  const { rings, maxRadius } = useMemo(() => calculateOrbits(projects), [projects]);
+
+  // Adjust initial camera position based on maxRadius and device type
+  const desktopZ = Math.max(15, maxRadius * 1.5);
+  const mobileZ = Math.max(22, maxRadius * 2.0);
+  
+  const cameraPosition: [number, number, number] = isMobile 
+    ? [0, 8, mobileZ] 
+    : [0, 5, desktopZ];
+    
   const cameraFov = isMobile ? 70 : 60;
 
   return (
@@ -51,9 +61,9 @@ const GalaxyScene = memo(function GalaxyScene({ projects, onPlanetClick }: Galax
           {/* @ts-expect-error - React Three Fiber types */}
           <pointLight position={[0, 0, 0]} intensity={2} color="#6E54FF" />
 
-          {/* Stars background */}
+          {/* Stars background - scale with maxRadius so it always feels big */}
           <Stars
-            radius={100}
+            radius={Math.max(100, maxRadius * 3)}
             depth={50}
             count={5000}
             factor={4}
@@ -62,17 +72,19 @@ const GalaxyScene = memo(function GalaxyScene({ projects, onPlanetClick }: Galax
             speed={1}
           />
 
-          {/* Spiral Galaxy Nebula */}
-          <SpiralGalaxy />
+          {/* Spiral Galaxy Nebula - scaled slightly with galaxy size */}
+          <group scale={Math.max(1, maxRadius / 15)}>
+            <SpiralGalaxy />
+          </group>
 
           {/* Central Monad Core */}
           <MonadCore />
 
-          {/* Project planets */}
-          <PlanetNodes projects={projects} onPlanetClick={onPlanetClick} />
+          {/* Project planets with dynamic rings */}
+          <PlanetNodes projects={projects} rings={rings} onPlanetClick={onPlanetClick} />
 
-          {/* Enhanced Camera controls with smooth damping, auto-center, and parallax */}
-          <EnhancedCameraControls />
+          {/* Enhanced Camera controls with dynamic limits */}
+          <EnhancedCameraControls maxRadius={maxRadius} />
 
           {/* Post-processing effects */}
           <EffectComposer>
@@ -90,4 +102,3 @@ const GalaxyScene = memo(function GalaxyScene({ projects, onPlanetClick }: Galax
 });
 
 export default GalaxyScene;
-

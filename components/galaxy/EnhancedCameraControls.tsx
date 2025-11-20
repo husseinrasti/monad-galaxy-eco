@@ -6,7 +6,11 @@ import { useFrame, useThree } from "@react-three/fiber";
 import { OrbitControls } from "@react-three/drei";
 import * as THREE from "three";
 
-export const EnhancedCameraControls = () => {
+interface EnhancedCameraControlsProps {
+  maxRadius: number;
+}
+
+export const EnhancedCameraControls = ({ maxRadius }: EnhancedCameraControlsProps) => {
   const controlsRef = useRef();
   const { camera, gl } = useThree();
   const lastInteractionTime = useRef(Date.now());
@@ -25,17 +29,25 @@ export const EnhancedCameraControls = () => {
     return () => window.removeEventListener('resize', checkMobile);
   }, []);
 
-  // Set target position based on mobile/desktop
-  const targetPosition = useRef(new THREE.Vector3(0, 5, 15));
+  // Calculate dynamic camera positions based on maxRadius
+  // Example: camera.position.z = maxRadius * 1.8
+  const desktopZ = Math.max(15, maxRadius * 1.5); // Ensure minimum distance
+  const mobileZ = Math.max(22, maxRadius * 2.0); // Further back for mobile
+
+  const targetPosition = useRef(new THREE.Vector3(0, 5, desktopZ));
   const targetTarget = useRef(new THREE.Vector3(0, 0, 0));
 
   useEffect(() => {
     if (isMobile) {
-      targetPosition.current.set(0, 8, 22);
+      targetPosition.current.set(0, desktopZ * 0.6, mobileZ);
     } else {
-      targetPosition.current.set(0, 5, 15);
+      targetPosition.current.set(0, desktopZ * 0.4, desktopZ);
     }
-  }, [isMobile]);
+    
+    // Update current camera position if it's the initial load or auto-returning
+    // Note: We don't forcibly reset camera on prop change to avoid jarring jumps during use,
+    // but the auto-return logic will pick it up.
+  }, [isMobile, desktopZ, mobileZ]);
 
   // Track mouse position for parallax (only on desktop)
   useEffect(() => {
@@ -77,7 +89,7 @@ export const EnhancedCameraControls = () => {
 
     const controls = controlsRef.current;
     const timeSinceInteraction = Date.now() - lastInteractionTime.current;
-    const autoReturnDelay = 3000; // 3 seconds
+    const autoReturnDelay = 5000; // 5 seconds (increased a bit)
 
     // Apply subtle parallax effect (only on desktop)
     if (!isMobile) {
@@ -96,7 +108,7 @@ export const EnhancedCameraControls = () => {
       }
     }
 
-    // Auto-center camera after 3 seconds of inactivity
+    // Auto-center camera after inactivity
     if (timeSinceInteraction > autoReturnDelay && !isAutoReturning.current) {
       isAutoReturning.current = true;
     }
@@ -122,6 +134,12 @@ export const EnhancedCameraControls = () => {
     }
   });
 
+  // Calculate dynamic zoom limits
+  // minDistance = maxRadius * 0.8
+  // maxDistance = maxRadius * 3
+  const minDistance = Math.max(8, maxRadius * 0.6); // Allow getting a bit closer than asked, but not inside core
+  const maxDistance = Math.max(30, maxRadius * 2.5); // Allow seeing full context
+
   return (
     <OrbitControls
       ref={controlsRef}
@@ -138,10 +156,8 @@ export const EnhancedCameraControls = () => {
       enableRotate={true}
       
       // Improved zoom limits
-      // Min distance: shows whole galaxy (increased from 5)
-      minDistance={8}
-      // Max distance: prevent zooming too far out
-      maxDistance={45}
+      minDistance={minDistance}
+      maxDistance={maxDistance}
       
       // Polar angle limits (prevent going too low or too high)
       minPolarAngle={Math.PI / 6} // 30 degrees from top
@@ -176,4 +192,3 @@ export const EnhancedCameraControls = () => {
     />
   );
 };
-

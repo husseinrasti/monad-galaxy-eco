@@ -2,7 +2,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { useFrame, useLoader } from "@react-three/fiber";
+import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import { Html, Billboard } from "@react-three/drei";
 
@@ -106,30 +106,57 @@ export const ProjectPlanet = ({
     }
   });
 
-  const textureUrl = useMemo(() => {
-    if (logo && logo.length > 0) {
-      return logo;
-    }
-    return "/images/monad-logo.png";
-  }, [logo]);
+  const [planetTexture, setPlanetTexture] = useState<THREE.Texture | null>(null);
+  const [isLoadingTexture, setIsLoadingTexture] = useState(true);
 
-  const planetTexture = useLoader(THREE.TextureLoader, textureUrl);
+  // Load texture with error handling
+  useEffect(() => {
+    const textureUrl = logo && logo.length > 0 ? logo : "/images/monad-logo.png";
+    const fallbackUrl = "/images/monad-logo.png";
+    
+    setIsLoadingTexture(true);
+    const loader = new THREE.TextureLoader();
+    
+    // Try to load the primary texture
+    loader.load(
+      textureUrl,
+      // Success
+      (texture) => {
+        texture.colorSpace = THREE.SRGBColorSpace;
+        texture.anisotropy = 8;
+        setPlanetTexture(texture);
+        setIsLoadingTexture(false);
+      },
+      // Progress (optional)
+      undefined,
+      // Error - fallback to default logo
+      (error) => {
+        console.warn(`Failed to load texture from ${textureUrl}, using fallback`, error);
+        
+        // Try loading fallback
+        loader.load(
+          fallbackUrl,
+          (texture) => {
+            texture.colorSpace = THREE.SRGBColorSpace;
+            texture.anisotropy = 8;
+            setPlanetTexture(texture);
+            setIsLoadingTexture(false);
+          },
+          undefined,
+          (fallbackError) => {
+            console.error("Failed to load fallback texture", fallbackError);
+            setIsLoadingTexture(false);
+          }
+        );
+      }
+    );
+  }, [logo]);
 
   // Process texture into heightmap
   const heightmapTexture = useMemo(() => {
     if (!planetTexture) return null;
     return createHeightmapFromTexture(planetTexture);
   }, [planetTexture]);
-
-  useEffect(() => {
-    if (!planetTexture || !heightmapTexture) {
-      return;
-    }
-
-    planetTexture.colorSpace = THREE.SRGBColorSpace;
-    planetTexture.anisotropy = 8;
-    planetTexture.needsUpdate = true;
-  }, [planetTexture, heightmapTexture]);
 
   const planetRadius = 1;
   const displacementScale = 0.15; // Elevation amount for land
@@ -283,9 +310,22 @@ const TaskBox = ({
   const [showXp, setShowXp] = useState(false);
   const [dropProgress, setDropProgress] = useState(0);
   const [hasLanded, setHasLanded] = useState(false);
+  const [boxTexture, setBoxTexture] = useState<THREE.Texture | null>(null);
 
-  // Load box texture
-  const boxTexture = useLoader(THREE.TextureLoader, "/images/box.png");
+  // Load box texture with error handling
+  useEffect(() => {
+    const loader = new THREE.TextureLoader();
+    loader.load(
+      "/images/box.png",
+      (texture) => {
+        setBoxTexture(texture);
+      },
+      undefined,
+      (error) => {
+        console.error("Failed to load box texture", error);
+      }
+    );
+  }, []);
 
   // Calculate proper normal vector and offset position to prevent clipping
   const normalVector = useMemo(() => position.clone().normalize(), [position]);

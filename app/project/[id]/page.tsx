@@ -10,7 +10,7 @@ import { Award, Globe, X, GithubIcon, FileText, Copy, Check } from "lucide-react
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Id } from "@/convex/_generated/dataModel";
-import { useState, Suspense } from "react";
+import { useState, Suspense, useMemo } from "react";
 import { Canvas } from "@react-three/fiber";
 import { OrbitControls, PerspectiveCamera } from "@react-three/drei";
 import { ProjectPlanet } from "@/components/project/ProjectPlanet";
@@ -60,6 +60,16 @@ export default function ProjectPage() {
     if (address.length <= 10) return address;
     return `${address.slice(0, 6)}...${address.slice(-4)}`;
   };
+
+  // Stabilize tasks array to prevent regeneration on state changes
+  // Must be called before early return to maintain hook order
+  const transformedTasks = useMemo(() => {
+    if (!project) return [];
+    return project.tasks.map(task => ({
+      ...task,
+      xpValue: task.xp
+    }));
+  }, [project]);
 
   if (!project) {
     return (
@@ -334,10 +344,7 @@ export default function ProjectPage() {
                 <ProjectPlanet
                   color={project.color}
                   logo={project.logo}
-                  tasks={project.tasks.map(task => ({
-                    ...task,
-                    xpValue: task.xp
-                  }))}
+                  tasks={transformedTasks}
                   completedTasks={completedTasks}
                   onTaskClick={handleTaskClick}
                   completingTaskId={completingTaskId}

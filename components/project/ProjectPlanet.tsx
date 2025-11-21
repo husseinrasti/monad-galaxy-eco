@@ -136,16 +136,27 @@ export const ProjectPlanet = ({
   const boxSize = 0.15;
   const boxOffset = boxSize * 0.2 + 0.02 + displacementScale;
 
-  // Generate positions on planet surface
-  const positions = useMemo(() => {
-    return tasks.map(() => {
+  // Generate stable positions keyed by task ID - prevents regeneration
+  const positionMap = useMemo(() => {
+    const map: Record<string, THREE.Vector3> = {};
+    tasks.forEach((task) => {
+      // Use task ID as deterministic seed for consistent positions
+      const seed = task.id.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0);
+      
+      // Generate pseudo-random but deterministic values from seed
+      const random1 = Math.abs(Math.sin(seed * 12.9898) * 43758.5453123);
+      const random2 = Math.abs(Math.sin(seed * 78.233) * 43758.5453123);
+      const random3 = Math.abs(Math.sin(seed * 45.164) * 43758.5453123);
+      
       const v = new THREE.Vector3(
-        Math.random() * 2 - 1,
-        Math.random() * 2 - 1,
-        Math.random() * 2 - 1
+        (random1 % 1) * 2 - 1,
+        (random2 % 1) * 2 - 1,
+        (random3 % 1) * 2 - 1
       ).normalize();
-      return v.multiplyScalar(planetRadius + boxOffset);
+      
+      map[task.id] = v.multiplyScalar(planetRadius + boxOffset);
     });
+    return map;
   }, [tasks, planetRadius, boxOffset]);
 
   // Custom shader modification for color rules: white land, project color water
@@ -218,11 +229,15 @@ export const ProjectPlanet = ({
       {tasks.map((task, i) => {
         const isCompleted = completedTasks.includes(task.id);
         const isCompleting = completingTaskId === task.id;
+        const position = positionMap[task.id];
+
+        // Skip if position not found (shouldn't happen)
+        if (!position) return null;
 
         return (
           <TaskBox
             key={task.id}
-            position={positions[i]}
+            position={position}
             task={task}
             isCompleted={isCompleted}
             isCompleting={isCompleting}
